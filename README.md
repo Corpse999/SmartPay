@@ -34,7 +34,7 @@
 ## Установка
 
 ```bash
-git clone https://github.com/<your-username>/SmartPay.git
+git clone https://github.com/Corpse999/SmartPay.git
 cd SmartPay
 
 # Python-окружение (общее для backend и nspk)
