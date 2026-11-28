@@ -6,14 +6,14 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "CashbackPilot",
-    template: "%s · CashbackPilot",
+    default: "SmartPay",
+    template: "%s · SmartPay",
   },
   description: "Демо: выбирает карту с максимальным кэшбэком для каждой покупки.",
-  applicationName: "CashbackPilot",
+  applicationName: "SmartPay",
   appleWebApp: {
     capable: true,
-    title: "CashbackPilot",
+    title: "SmartPay",
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },

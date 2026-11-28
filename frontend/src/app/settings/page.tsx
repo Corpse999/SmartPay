@@ -100,7 +100,7 @@ export default function SettingsPage() {
               <InfoIcon size={22} />
             </span>
             <div>
-              <p className="font-semibold">CashbackPilot · демо-версия</p>
+              <p className="font-semibold">SmartPay · демо-версия</p>
               <p className="mt-1 text-muted">
                 Приложение подсказывает, какой картой выгоднее оплатить покупку, по заданным вами условиям кэшбэка.
                 Это демонстрация: подключения к банкам нет, реальные платежи не проводятся, все данные условные.

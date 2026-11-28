@@ -3,8 +3,8 @@ import { THEME_COLORS } from "@/lib/theme";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "CashbackPilot",
-    short_name: "CashbackPilot",
+    name: "SmartPay",
+    short_name: "SmartPay",
     description: "Демо: выбирает карту с максимальным кэшбэком для каждой покупки.",
     lang: "ru",
     start_url: "/",

@@ -1,4 +1,4 @@
-# CashbackPilot — frontend
+# SmartPay — frontend
 
 Мобильное веб-приложение (демо): пользователь добавляет свои банковские карты с условиями кэшбэка, а при оплате приложение подсказывает карту с максимальной выгодой. Реальных банковских API нет.
 
@@ -83,7 +83,7 @@ BACKEND_URL=http://localhost:8011 npm run dev
 
 ## Тема
 
-Тема по умолчанию следует `prefers-color-scheme`. Выбор в настройках сохраняется в `localStorage` (`cashbackpilot-theme`) и применяется классом `dark` и атрибутом `data-theme` на `<html>` ещё до первой отрисовки; `<meta name="theme-color">` обновляется вместе с темой.
+Тема по умолчанию следует `prefers-color-scheme`. Выбор в настройках сохраняется в `localStorage` (`smartpay-theme`) и применяется классом `dark` и атрибутом `data-theme` на `<html>` ещё до первой отрисовки; `<meta name="theme-color">` обновляется вместе с темой.
 
 ## Ограничения
 

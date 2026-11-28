@@ -1,4 +1,4 @@
-# CashbackPilot — API Contract (MVP)
+# SmartPay — API Contract (MVP)
 
 Single-user demo. No auth. All money in RUB, numbers as JSON floats rounded to 2 decimals.
 Base URL: backend runs on `http://localhost:8000`, all routes prefixed with `/api`.

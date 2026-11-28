@@ -1,6 +1,6 @@
 export type ThemePref = "system" | "light" | "dark";
 
-export const THEME_STORAGE_KEY = "cashbackpilot-theme";
+export const THEME_STORAGE_KEY = "smartpay-theme";
 export const THEME_COLORS = { light: "#f3f4f7", dark: "#0a0b0f" } as const;
 
 /**

@@ -34,7 +34,7 @@ export default function HomePage() {
       <header className="flex items-center justify-between pt-2 pb-5">
         <div>
           <p className="text-sm font-medium text-muted">{greetingFor(hour)} 👋</p>
-          <h1 className="text-[28px] leading-tight font-bold tracking-tight">CashbackPilot</h1>
+          <h1 className="text-[28px] leading-tight font-bold tracking-tight">SmartPay</h1>
         </div>
         <span className="rounded-full bg-accent-soft px-3 py-1.5 text-xs font-semibold text-accent">Демо</span>
       </header>

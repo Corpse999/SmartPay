@@ -1,4 +1,4 @@
-"""CashbackPilot API — FastAPI application entry point."""
+"""SmartPay API — FastAPI application entry point."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
@@ -21,7 +21,7 @@ async def lifespan(_app: FastAPI) -> AsyncIterator[None]:
     yield
 
 
-app = FastAPI(title="CashbackPilot API", version="1.0.0", lifespan=lifespan)
+app = FastAPI(title="SmartPay API", version="1.0.0", lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,

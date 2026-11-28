@@ -1,6 +1,6 @@
 # Demo NSPK (СБП) — `nspk/`
 
-A stand-in for the Russian Faster Payments System operator, used by the CashbackPilot demo.
+A stand-in for the Russian Faster Payments System operator, used by the SmartPay demo.
 Contract: `../docs/SBP_QR.md`. Port **8001**.
 
 - registry of 15 demo merchants (fictional legal data, real MCC codes);

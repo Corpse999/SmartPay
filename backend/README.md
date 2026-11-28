@@ -1,6 +1,6 @@
-# CashbackPilot — backend
+# SmartPay — backend
 
-FastAPI + SQLite API for the CashbackPilot demo. API contract: `../docs/API.md`.
+FastAPI + SQLite API for the SmartPay demo. API contract: `../docs/API.md`.
 
 ## Run
 
