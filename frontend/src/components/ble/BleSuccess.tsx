@@ -2,32 +2,36 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { CheckIcon, QrIcon } from "@/components/icons";
-import { btn, Money, SbpBadge, Surface } from "@/components/ui";
+import { DetailRow, merchantAddress } from "@/components/ble/common";
+import { BluetoothIcon, CheckIcon } from "@/components/icons";
+import { BleBadge, btn, Money, Surface } from "@/components/ui";
 import { getCategory } from "@/lib/categories";
-import { formatUnits } from "@/lib/format";
-import type { PaymentResult, QrResolve } from "@/lib/types";
+import { formatDateTime, formatUnits } from "@/lib/format";
+import type { NearbyInvoice, PaymentResult } from "@/lib/types";
 
-export function QrSuccess({
-  qr,
+export function BleSuccess({
+  invoice,
   result,
   overridden,
   onNew,
 }: {
-  qr: QrResolve;
+  invoice: NearbyInvoice;
   result: PaymentResult;
   overridden: boolean;
   onNew: () => void;
 }) {
   const headingRef = useRef<HTMLHeadingElement>(null);
-  useEffect(() => headingRef.current?.focus(), []);
+  useEffect(() => headingRef.current?.focus({ preventScroll: true }), []);
 
   const { transaction: tx, recommendation } = result;
+  const { merchant } = invoice;
   const missed = Math.max(0, Math.round((tx.best_reward - tx.reward) * 100) / 100);
   const bestName = recommendation.best?.card.name;
-  const cat = getCategory(tx.category || qr.category);
+  const cat = getCategory(tx.category || invoice.category);
   const card = recommendation.options.find((o) => o.card.id === tx.card_id)?.card;
   const units = card ? formatUnits(tx.reward, card.reward_type, card.point_value) : null;
+  const paidAt = formatDateTime(tx.created_at);
+  const address = merchantAddress(merchant);
 
   return (
     <div className="animate-fade-up flex min-h-[70dvh] flex-col pt-6">
@@ -51,10 +55,10 @@ export function QrSuccess({
         <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-2xl font-bold tracking-tight outline-none">
           Оплачено
         </h1>
-        <p className="mt-1 flex items-center gap-1.5 text-muted">
+        <p className="mt-1 flex max-w-full items-center gap-1.5 text-muted">
           <span aria-hidden="true">{cat.icon}</span>
-          <span className="min-w-0 truncate">{tx.merchant || qr.merchant.name}</span>
-          <SbpBadge />
+          <span className="min-w-0 truncate">{tx.merchant || merchant.name}</span>
+          <BleBadge />
         </p>
         <p className="mt-3 text-[40px] leading-none font-bold tracking-tight">
           <Money value={tx.amount} />
@@ -88,19 +92,36 @@ export function QrSuccess({
         )}
       </Surface>
 
-      {tx.operation_id ? (
-        <p className="mt-4 text-center text-[12px] break-all text-muted">
-          Операция СБП <span className="num font-mono">{tx.operation_id}</span>
-        </p>
-      ) : null}
+      <section aria-labelledby="ble-receipt-title" className="mt-3">
+        <Surface className="px-5 pt-4 pb-1">
+          <h2 id="ble-receipt-title" className="text-sm font-semibold tracking-wide text-muted uppercase">
+            Чек
+          </h2>
+          <dl className="mt-1 divide-y divide-line text-sm">
+            <DetailRow label="Получатель" value={merchant.legal_name || merchant.name} />
+            <DetailRow label="ИНН" value={merchant.inn} mono />
+            {address ? <DetailRow label="Адрес" value={address} /> : null}
+            <DetailRow label="Заказ" value={`№ ${invoice.order_number}`} mono />
+            <DetailRow label="Терминал" value={`№ ${merchant.terminal_id}`} mono />
+            {invoice.purpose ? <DetailRow label="Назначение" value={invoice.purpose} /> : null}
+            {paidAt ? <DetailRow label="Дата и время" value={paidAt} /> : null}
+            {tx.operation_id ? (
+              <div className="py-2.5">
+                <dt className="text-muted">Номер операции</dt>
+                <dd className="num mt-0.5 font-mono text-[13px] font-medium break-all">{tx.operation_id}</dd>
+              </div>
+            ) : null}
+          </dl>
+        </Surface>
+      </section>
 
       <div className="mt-auto grid gap-3 pt-8">
         <Link href="/" className={btn.primary}>
           Готово
         </Link>
         <button type="button" onClick={onNew} className={btn.secondary}>
-          <QrIcon size={20} />
-          Ещё платёж
+          <BluetoothIcon size={20} />
+          Новый платёж
         </button>
       </div>
     </div>

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { errorMessage } from "@/lib/api";
 import { formatMoney } from "@/lib/format";
-import { AlertIcon, ChevronLeftIcon, RefreshIcon } from "./icons";
+import { AlertIcon, BluetoothIcon, ChevronLeftIcon, RefreshIcon } from "./icons";
 
 /* ---------- Buttons ---------- */
 
@@ -348,7 +348,7 @@ export function Spinner({ size = 18, className = "" }: { size?: number; classNam
   );
 }
 
-/** «СБП» badge for payments made via the Faster Payments System QR. */
+/** «СБП» badge for legacy history records paid via the Faster Payments System QR. */
 export function SbpBadge({ className = "" }: { className?: string }) {
   return (
     <span
@@ -362,6 +362,19 @@ export function SbpBadge({ className = "" }: { className?: string }) {
         <path d="M5 3.5v5L7 6z" fill="#1d9ad7" />
       </svg>
       СБП
+    </span>
+  );
+}
+
+/** Bluetooth badge for payments made at a terminal nearby. `showLabel` adds the visible «Bluetooth» text. */
+export function BleBadge({ className = "", showLabel = false }: { className?: string; showLabel?: boolean }) {
+  return (
+    <span
+      className={`inline-flex shrink-0 items-center gap-1 rounded-md bg-accent-soft px-1.5 py-0.5 text-[11px] leading-none font-bold tracking-wide text-accent ${className}`}
+      title="Оплата по Bluetooth"
+    >
+      <BluetoothIcon size={12} strokeWidth={2.4} />
+      {showLabel ? "Bluetooth" : <span className="sr-only">Bluetooth</span>}
     </span>
   );
 }

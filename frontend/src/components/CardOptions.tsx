@@ -7,7 +7,7 @@ import { btn, EmptyState, Money } from "@/components/ui";
 import { formatRate, formatUnits } from "@/lib/format";
 import type { CardOption } from "@/lib/types";
 
-/* Card choice blocks shared by the manual payment page and the SBP QR confirmation. */
+/* Card choice blocks shared by the manual payment page and the Bluetooth payment sheet. */
 
 export function NoCards() {
   return (

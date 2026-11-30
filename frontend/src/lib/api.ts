@@ -1,12 +1,12 @@
 import type {
+  BlePayInput,
   Card,
   CardInput,
   Category,
   Merchant,
+  NearbyInvoice,
   PaymentInput,
   PaymentResult,
-  QrPayInput,
-  QrResolve,
   Recommendation,
   RecommendInput,
   Stats,
@@ -49,8 +49,7 @@ const FIELD_LABELS: Record<string, string> = {
   category: "Категория",
   merchant: "Магазин",
   card_id: "Карта",
-  payload: "QR-код",
-  qrc_id: "QR-код",
+  invoice_id: "Счёт",
 };
 
 function isIssue(value: unknown): value is ValidationIssue {
@@ -195,10 +194,10 @@ export const api = {
     request<Recommendation>("/recommend", { method: "POST", body: input, signal }),
   pay: (input: PaymentInput) => request<PaymentResult>("/payments", { method: "POST", body: input }),
 
-  /** SBP QR: parse the scanned link and fetch merchant/amount + ranking. */
-  resolveQr: (payload: string, signal?: AbortSignal) =>
-    request<QrResolve>("/qr/resolve", { method: "POST", body: { payload }, signal }),
-  payQr: (input: QrPayInput) => request<PaymentResult>("/qr/pay", { method: "POST", body: input }),
+  /** Bluetooth payment (simulated): bills waiting on terminals nearby, with a card ranking each. */
+  nearby: (signal?: AbortSignal) => request<NearbyInvoice[]>("/ble/nearby", { signal }),
+  /** Pays a nearby bill; the amount is taken from the bill on the server. */
+  payBle: (input: BlePayInput) => request<PaymentResult>("/ble/pay", { method: "POST", body: input }),
 
   transactions: (limit = 50, signal?: AbortSignal) =>
     request<Transaction[]>(`/transactions?limit=${encodeURIComponent(limit)}`, { signal }),

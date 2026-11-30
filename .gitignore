@@ -24,3 +24,5 @@ out/
 *.BACKUP
 results.txt
 .DS_Store
+
+.not_important_dir

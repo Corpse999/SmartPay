@@ -65,14 +65,15 @@ export interface Transaction {
   best_reward: number;
   was_optimal: boolean;
   created_at: string;
-  /** How the payment was made (docs/SBP_QR.md). */
+  /** How the payment was made (docs/BLE_PAY.md). */
   channel: PaymentChannel;
   mcc: string | null;
-  /** SBP operation id for QR payments. */
+  /** Payment-system operation id (Bluetooth and legacy SBP QR payments). */
   operation_id: string | null;
 }
 
-export type PaymentChannel = "manual" | "sbp_qr";
+/** `sbp_qr` only appears in legacy history records. */
+export type PaymentChannel = "manual" | "sbp_qr" | "ble";
 
 export interface Category {
   id: string;
@@ -102,33 +103,37 @@ export interface PaymentResult {
   recommendation: Recommendation;
 }
 
-/* ---------- SBP QR (docs/SBP_QR.md) ---------- */
+/* ---------- Bluetooth payment (docs/BLE_PAY.md) ---------- */
 
-export interface QrMerchant {
+export interface BleMerchant {
   name: string;
   legal_name: string;
   inn: string;
   mcc: string;
   city: string;
+  address: string;
+  /** 8-digit terminal id. */
+  terminal_id: string;
 }
 
-export interface QrResolve {
-  qrc_id: string;
-  qr_type: "static" | "dynamic";
-  merchant: QrMerchant;
+/** A waiting bill broadcast by a terminal nearby. */
+export interface NearbyInvoice {
+  invoice_id: string;
+  merchant: BleMerchant;
   /** Cashback category derived from the MCC. */
   category: string;
-  /** null for a static QR: the payer enters the amount. */
-  amount: number | null;
+  amount: number;
   purpose: string | null;
-  /** null when amount is null. */
-  recommendation: Recommendation | null;
+  /** 6 digits with leading zeros. */
+  order_number: string;
+  created_at: string;
+  expires_at: string;
+  /** Card ranking for this amount; `best` is null when there are no active cards. */
+  recommendation: Recommendation;
 }
 
-export interface QrPayInput {
-  qrc_id: string;
-  /** Required for a static QR, ignored for a dynamic one. */
-  amount?: number;
+export interface BlePayInput {
+  invoice_id: string;
   /** Only when the user overrides the best card. */
   card_id?: number;
 }

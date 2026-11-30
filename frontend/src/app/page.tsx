@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BankCardVisual } from "@/components/BankCard";
-import { ChevronRightIcon, PayIcon, PlusIcon, QrIcon } from "@/components/icons";
+import { BluetoothIcon, ChevronRightIcon, PayIcon, PlusIcon } from "@/components/icons";
 import { TransactionListSkeleton, TransactionRow } from "@/components/TransactionRow";
 import { EmptyState, ErrorState, LoadingBlock, Money, Section, Skeleton, Surface } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -97,18 +97,18 @@ export default function HomePage() {
         )}
       </section>
 
-      {/* Pay CTA: SBP QR scanner, manual payment as a secondary option */}
+      {/* Pay CTA: Bluetooth payment at a terminal nearby, manual entry as a secondary option */}
       <Link
         href="/pay"
         className="mt-5 flex min-h-16 items-center justify-between gap-3 rounded-surface bg-primary px-5 py-4 text-primary-fg shadow-card transition-transform active:scale-[0.98]"
       >
         <span className="flex items-center gap-3">
           <span className="flex h-10 w-10 items-center justify-center rounded-2xl bg-white/15">
-            <QrIcon size={22} />
+            <BluetoothIcon size={22} />
           </span>
           <span>
-            <span className="block text-lg font-semibold">Оплатить по QR</span>
-            <span className="block text-sm text-white/80">СБП — подберём карту с максимальной выгодой</span>
+            <span className="block text-lg font-semibold">Оплатить</span>
+            <span className="block text-sm text-white/80">Поднесите телефон к терминалу — подберём лучшую карту</span>
           </span>
         </span>
         <ChevronRightIcon />
@@ -118,7 +118,7 @@ export default function HomePage() {
         className="mt-2 flex min-h-11 items-center justify-center gap-1.5 rounded-2xl text-sm font-semibold text-accent transition-colors hover:bg-accent-soft"
       >
         <PayIcon size={18} />
-        Оплата без QR
+        Ввести вручную
       </Link>
 
       {/* Cards */}

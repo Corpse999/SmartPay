@@ -1,4 +1,4 @@
-"""MCC (merchant category code) -> cashback category, per docs/SBP_QR.md."""
+"""MCC (merchant category code) -> cashback category (category of NSPK merchants, docs/BLE_PAY.md)."""
 
 DEFAULT_CATEGORY = "other"
 

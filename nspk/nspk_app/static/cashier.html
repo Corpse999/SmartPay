@@ -7,39 +7,49 @@
 <title>Касса · демо-НСПК</title>
 <style>
   :root {
-    --bg: #f3f5f9;
+    --bg: #f2f4f8;
     --surface: #ffffff;
-    --surface-2: #f6f7fb;
-    --border: #e3e7ef;
-    --text: #121826;
-    --muted: #5d6679;
-    --accent: #5b3df5;
-    --accent-2: #00b2a9;
+    --surface-2: #f5f7fb;
+    --border: #e2e6ee;
+    --text: #111827;
+    --muted: #5b6477;
+    --accent: #4f46e5;
+    --accent-2: #0ea5e9;
     --accent-text: #ffffff;
     --danger: #d92d43;
     --danger-bg: #fdecef;
     --ok: #0f9d58;
-    --ok-bg: #e7f7ee;
-    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 8px 24px rgba(16, 24, 40, .06);
-    --radius: 18px;
+    --ok-bg: #e6f6ed;
+    --warn: #b45309;
+    --warn-bg: #fff4e0;
+    --screen: #0f172a;
+    --screen-2: #17213a;
+    --screen-text: #f1f5ff;
+    --screen-muted: #94a3c4;
+    --shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 10px 30px rgba(16, 24, 40, .08);
+    --radius: 20px;
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0d1017;
-      --surface: #161a23;
-      --surface-2: #1d2230;
+      --bg: #0b0e15;
+      --surface: #151a24;
+      --surface-2: #1c2230;
       --border: #2a3142;
       --text: #eef1f7;
-      --muted: #97a0b5;
-      --accent: #8b74ff;
-      --accent-2: #2fd3c9;
-      --accent-text: #0d1017;
+      --muted: #98a1b6;
+      --accent: #8b83ff;
+      --accent-2: #38bdf8;
+      --accent-text: #0b0e15;
       --danger: #ff6b7f;
       --danger-bg: #3a1720;
       --ok: #3ddc84;
-      --ok-bg: #12301f;
-      --shadow: 0 1px 2px rgba(0, 0, 0, .4), 0 8px 24px rgba(0, 0, 0, .35);
+      --ok-bg: #11301f;
+      --warn: #fbbf24;
+      --warn-bg: #3a2a0c;
+      --screen: #070a12;
+      --screen-2: #111829;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .45), 0 10px 30px rgba(0, 0, 0, .4);
       color-scheme: dark;
     }
   }
@@ -51,213 +61,262 @@
     font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     padding: max(16px, env(safe-area-inset-top)) 16px max(24px, env(safe-area-inset-bottom));
     min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
   }
   [hidden] { display: none !important; }
-  .wrap { max-width: 1040px; margin: 0 auto; }
-  header { display: flex; align-items: center; gap: 12px; margin: 8px 0 20px; flex-wrap: wrap; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+
+  header { display: flex; align-items: center; gap: 12px; margin: 6px 0 20px; flex-wrap: wrap; }
   .logo {
-    width: 40px; height: 40px; border-radius: 12px; flex: none;
+    width: 42px; height: 42px; border-radius: 13px; flex: none; color: #fff;
     background: linear-gradient(135deg, var(--accent), var(--accent-2));
-    display: grid; place-items: center; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: .5px;
+    display: grid; place-items: center; box-shadow: 0 6px 16px color-mix(in srgb, var(--accent) 35%, transparent);
   }
-  header h1 { font-size: 20px; margin: 0; }
+  .logo svg { width: 22px; height: 22px; }
+  header h1 { font-size: 20px; margin: 0; letter-spacing: -.2px; }
   header p { margin: 0; color: var(--muted); font-size: 13px; }
   .badge {
     margin-left: auto; font-size: 12px; color: var(--muted); border: 1px solid var(--border);
-    padding: 4px 10px; border-radius: 999px; background: var(--surface);
+    padding: 5px 11px 5px 9px; border-radius: 999px; background: var(--surface);
+    display: inline-flex; align-items: center; gap: 7px;
   }
-  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
-  @media (max-width: 820px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  .badge::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+  .badge[data-state="ok"]::before { background: var(--ok); }
+  .badge[data-state="down"]::before { background: var(--danger); }
+
+  .grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: 20px; align-items: start; }
+  @media (max-width: 860px) { .grid { grid-template-columns: minmax(0, 1fr); } }
   .card {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
     box-shadow: var(--shadow); padding: 22px;
   }
-  .card h2 { margin: 0 0 16px; font-size: 17px; }
-  label.field { display: block; margin-bottom: 16px; }
-  .field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 500; }
-  select, input[type="text"], input[type="number"] {
+  .card h2 { margin: 0 0 16px; font-size: 17px; letter-spacing: -.1px; }
+
+  label.field, div.field { display: block; margin-bottom: 16px; }
+  .field > span { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 550; }
+  select, input[type="text"] {
     width: 100%; font: inherit; color: var(--text); background: var(--surface-2);
     border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; outline: none;
     transition: border-color .15s, box-shadow .15s;
   }
   select:focus, input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
   .amount-box { position: relative; }
-  .amount-box input { padding-right: 40px; font-size: 22px; font-weight: 650; }
-  .amount-box::after { content: "₽"; position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 20px; }
-  .segmented {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface-2);
-    border: 1px solid var(--border); border-radius: 12px; padding: 4px; margin-bottom: 16px;
-  }
-  .segmented button {
-    font: inherit; font-size: 14px; border: 0; border-radius: 9px; padding: 10px 8px; cursor: pointer;
-    background: transparent; color: var(--muted); font-weight: 600;
-  }
-  .segmented button[aria-pressed="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+  .amount-box input { padding-right: 44px; font-size: 26px; font-weight: 700; letter-spacing: -.3px; font-variant-numeric: tabular-nums; }
+  .amount-box::after { content: "₽"; position: absolute; right: 16px; top: 50%; transform: translateY(-50%); color: var(--muted); font-size: 22px; font-weight: 600; }
   .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
-  .merchant-meta { font-size: 12px; color: var(--muted); margin-top: 6px; }
+
+  .details {
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 14px; margin: -6px 0 16px;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;
+    font-size: 13px;
+  }
+  .details dt { color: var(--muted); }
+  .details dd { margin: 0; font-weight: 550; overflow-wrap: anywhere; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-variant-numeric: tabular-nums; }
+
   .btn {
-    font: inherit; font-weight: 650; border: 0; border-radius: 12px; padding: 13px 18px; cursor: pointer;
-    background: var(--accent); color: var(--accent-text); width: 100%; transition: filter .15s, transform .05s;
+    font: inherit; font-weight: 650; border: 0; border-radius: 12px; padding: 14px 18px; cursor: pointer;
+    background: var(--accent); color: var(--accent-text); width: 100%;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: filter .15s, transform .05s, opacity .15s;
   }
   .btn:hover { filter: brightness(1.07); }
   .btn:active { transform: translateY(1px); }
   .btn:disabled { opacity: .55; cursor: progress; }
-  .btn.secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .btn:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 45%, transparent); outline-offset: 2px; }
+  .btn.ghost { background: transparent; color: var(--screen-text); border: 1px solid rgba(255, 255, 255, .22); }
+  .btn.ghost:hover { background: rgba(255, 255, 255, .06); filter: none; }
+  .btn svg { width: 18px; height: 18px; flex: none; }
+
   .error {
     background: var(--danger-bg); color: var(--danger); border-radius: 12px; padding: 10px 14px;
     font-size: 14px; margin-bottom: 14px;
   }
-  .empty { text-align: center; color: var(--muted); padding: 48px 16px; }
-  .empty .big { font-size: 44px; margin-bottom: 8px; opacity: .6; }
-  .qr-head { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 14px; }
-  .qr-head .sum { font-size: 30px; font-weight: 800; letter-spacing: -.5px; }
-  .qr-head .who { font-weight: 600; }
-  .qr-head .legal { font-size: 12px; color: var(--muted); }
-  .pill { font-size: 12px; font-weight: 650; padding: 5px 10px; border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border); white-space: nowrap; }
-  .pill.warn { color: var(--danger); }
-  .qr-frame {
-    background: #ffffff; border-radius: 16px; padding: 10px; display: grid; place-items: center;
-    border: 1px solid var(--border); margin: 0 auto 14px; max-width: 340px; position: relative;
+
+  /* ---------- terminal ---------- */
+  .terminal {
+    background: linear-gradient(180deg, var(--screen-2), var(--screen));
+    color: var(--screen-text); border-radius: 26px; padding: 22px; box-shadow: var(--shadow);
+    border: 1px solid color-mix(in srgb, var(--screen-2) 70%, #ffffff 8%);
+    min-height: 460px; display: flex; flex-direction: column;
   }
-  .qr-frame img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
-  .qr-frame.dim img { opacity: .12; filter: grayscale(1); }
-  .overlay {
-    position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 16px;
-    color: #121826; font-weight: 700;
+  .t-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 12px; color: var(--screen-muted); }
+  .t-top .t-name { font-weight: 650; color: var(--screen-text); font-size: 13px; letter-spacing: .2px; }
+  .t-body { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 18px 0 8px; }
+  .t-idle { color: var(--screen-muted); max-width: 300px; }
+  .t-idle .bt-static { width: 64px; height: 64px; margin: 0 auto 14px; opacity: .5; }
+  .t-merchant { font-weight: 650; font-size: 16px; }
+  .t-legal { font-size: 12px; color: var(--screen-muted); margin-top: 2px; overflow-wrap: anywhere; }
+  .t-amount { font-size: clamp(34px, 7vw, 48px); font-weight: 800; letter-spacing: -1px; margin: 14px 0 4px; font-variant-numeric: tabular-nums; }
+  .t-meta { font-size: 13px; color: var(--screen-muted); overflow-wrap: anywhere; }
+  .t-meta b { color: var(--screen-text); font-weight: 600; }
+
+  .bt { position: relative; width: 112px; height: 112px; margin: 22px auto 14px; display: grid; place-items: center; }
+  .bt .core {
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; position: relative; z-index: 1;
+    background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; box-shadow: 0 8px 24px rgba(37, 99, 235, .45);
   }
-  .sbp-mark { text-align: center; font-size: 12px; color: var(--muted); margin-bottom: 14px; }
-  .purpose { font-size: 13px; color: var(--muted); margin: -6px 0 14px; text-align: center; word-break: break-word; }
-  .payload {
-    display: block; width: 100%; font: 12px/1.4 ui-monospace, SFMono-Regular, Consolas, monospace;
-    background: var(--surface-2); color: var(--text); border: 1px solid var(--border); border-radius: 12px;
-    padding: 10px 12px; resize: none; word-break: break-all; margin-bottom: 10px; min-height: 64px;
+  .bt .core svg { width: 30px; height: 30px; }
+  .bt .ring {
+    position: absolute; inset: 24px; border-radius: 50%; border: 2px solid rgba(96, 165, 250, .7);
+    animation: ring 2.4s cubic-bezier(.2, .6, .4, 1) infinite; opacity: 0;
   }
-  .row { display: flex; gap: 10px; flex-wrap: wrap; }
-  .row .btn { flex: 1 1 160px; width: auto; }
-  .paid {
-    background: var(--ok-bg); color: var(--ok); border-radius: 16px; padding: 22px 16px; text-align: center;
-    margin-bottom: 14px; animation: pop .35s ease-out;
+  .bt .ring:nth-child(2) { animation-delay: .8s; }
+  .bt .ring:nth-child(3) { animation-delay: 1.6s; }
+  @keyframes ring { 0% { transform: scale(.7); opacity: .9; } 100% { transform: scale(1.9); opacity: 0; } }
+  .t-wait { font-weight: 650; font-size: 15px; }
+  .t-wait-hint { font-size: 13px; color: var(--screen-muted); margin-top: 4px; max-width: 320px; }
+  .timer {
+    margin-top: 16px; font-size: 13px; color: var(--screen-muted); display: inline-flex; gap: 8px; align-items: center;
+    background: rgba(255, 255, 255, .06); border-radius: 999px; padding: 6px 14px;
   }
-  .paid .title { font-size: 28px; font-weight: 800; letter-spacing: -.3px; }
-  .paid .op { font-size: 12px; margin-top: 6px; word-break: break-all; opacity: .9; }
-  .expired { background: var(--danger-bg); color: var(--danger); border-radius: 16px; padding: 18px; text-align: center; font-weight: 700; margin-bottom: 14px; }
-  @keyframes pop { from { transform: scale(.96); opacity: 0; } to { transform: none; opacity: 1; } }
-  .history { margin-top: 16px; }
-  .history h3 { font-size: 14px; margin: 0 0 8px; color: var(--muted); font-weight: 600; }
-  .history ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-  .history li {
-    display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; font-size: 13px;
-    background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px;
+  .timer b { font-size: 16px; color: var(--screen-text); font-variant-numeric: tabular-nums; }
+  .timer.low b { color: #fbbf24; }
+
+  .result-icon {
+    width: 76px; height: 76px; border-radius: 50%; display: grid; place-items: center; margin: 18px auto 12px;
+    animation: pop .35s ease-out;
   }
-  .history li b { color: var(--ok); }
-  .history li span { color: var(--muted); word-break: break-all; }
-  .toast { font-size: 12px; color: var(--ok); min-height: 16px; margin-top: 6px; }
+  .result-icon svg { width: 38px; height: 38px; }
+  .result-icon.ok { background: rgba(61, 220, 132, .15); color: #3ddc84; }
+  .result-icon.bad { background: rgba(255, 107, 127, .14); color: #ff8597; }
+  .result-icon.warn { background: rgba(251, 191, 36, .14); color: #fbbf24; }
+  .t-title { font-size: 24px; font-weight: 800; letter-spacing: -.3px; }
+  .receipt {
+    width: 100%; max-width: 360px; margin: 16px auto 0; text-align: left; font-size: 13px;
+    background: rgba(255, 255, 255, .05); border: 1px dashed rgba(255, 255, 255, .18); border-radius: 14px; padding: 12px 14px;
+    display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 12px;
+  }
+  .receipt dt { color: var(--screen-muted); }
+  .receipt dd { margin: 0; text-align: right; overflow-wrap: anywhere; }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: none; opacity: 1; } }
+  .t-actions { display: grid; gap: 10px; margin-top: 18px; }
+  .t-error { font-size: 13px; color: #ff8597; min-height: 18px; text-align: center; margin-top: 8px; }
+
   footer { color: var(--muted); font-size: 12px; text-align: center; margin-top: 22px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .bt .ring, .result-icon { animation: none; }
+    .bt .ring { opacity: .35; transform: scale(1.3); }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
   <header>
-    <div class="logo" aria-hidden="true">СБП</div>
+    <div class="logo" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 7 17 17 12 22 12 2 17 7 7 17"/></svg>
+    </div>
     <div>
       <h1>Касса</h1>
-      <p>Демо-НСПК · оплата по QR-коду</p>
+      <p>Демо-НСПК · оплата по Bluetooth</p>
     </div>
-    <span class="badge" id="health">Подключение…</span>
+    <span class="badge" id="health" data-state="">Подключение…</span>
   </header>
 
   <div class="grid">
     <section class="card" aria-labelledby="form-title">
-      <h2 id="form-title">Новый платёж</h2>
+      <h2 id="form-title">Новый счёт</h2>
       <div class="error" id="form-error" role="alert" hidden></div>
-      <form id="qr-form" novalidate>
+      <form id="invoice-form" novalidate>
         <label class="field">
           <span>Торговая точка</span>
           <select id="merchant" required></select>
-          <div class="merchant-meta" id="merchant-meta"></div>
         </label>
-
-        <div class="field">
-          <span>Тип QR-кода</span>
-          <div class="segmented" role="group" aria-label="Тип QR-кода">
-            <button type="button" data-type="dynamic" aria-pressed="true">Динамический (с суммой)</button>
-            <button type="button" data-type="static" aria-pressed="false">Статический</button>
-          </div>
-        </div>
-
-        <label class="field" id="amount-field">
-          <span>Сумма</span>
-          <div class="amount-box">
-            <input id="amount" type="number" inputmode="decimal" min="0.01" max="1000000" step="0.01" placeholder="0,00" autocomplete="off">
-          </div>
-          <div class="hint">Одноразовый QR, действует 15 минут.</div>
-        </label>
-        <div class="hint" id="static-hint" hidden style="margin:-6px 0 16px">Многоразовый QR без суммы — покупатель вводит её сам.</div>
+        <dl class="details" id="merchant-details" hidden>
+          <dt>Юрлицо</dt><dd id="d-legal"></dd>
+          <dt>ИНН</dt><dd class="mono" id="d-inn"></dd>
+          <dt>Адрес</dt><dd id="d-address"></dd>
+          <dt>Терминал</dt><dd class="mono" id="d-terminal"></dd>
+          <dt>MCC</dt><dd class="mono" id="d-mcc"></dd>
+        </dl>
 
         <label class="field">
-          <span>Назначение платежа (необязательно)</span>
+          <span>Сумма</span>
+          <div class="amount-box">
+            <input id="amount" type="text" inputmode="decimal" placeholder="0,00" autocomplete="off" maxlength="16">
+          </div>
+          <div class="hint">От 0,01 до 1 000 000 ₽. Счёт действует 5 минут.</div>
+        </label>
+
+        <label class="field">
+          <span>Назначение (необязательно)</span>
           <input id="purpose" type="text" maxlength="140" placeholder="Например, заказ №1024" autocomplete="off">
         </label>
 
-        <button class="btn" id="submit" type="submit">Сформировать QR</button>
+        <button class="btn" id="submit" type="submit">Выставить счёт</button>
       </form>
     </section>
 
-    <section class="card" aria-live="polite">
-      <div id="empty" class="empty">
-        <div class="big" aria-hidden="true">▦</div>
-        <div>Выберите точку и сумму, затем нажмите «Сформировать QR».</div>
+    <section class="terminal" aria-label="Экран терминала" aria-live="polite">
+      <div class="t-top">
+        <span class="t-name" id="t-name">POS-терминал</span>
+        <span class="mono" id="t-id"></span>
       </div>
 
-      <div id="result" hidden>
-        <div class="qr-head">
-          <div>
-            <div class="sum" id="r-sum"></div>
-            <div class="who" id="r-merchant"></div>
-            <div class="legal" id="r-legal"></div>
-          </div>
-          <span class="pill" id="r-timer"></span>
+      <!-- idle -->
+      <div class="t-body" id="s-idle">
+        <div class="t-idle">
+          <svg class="bt-static" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="7 7 17 17 12 22 12 2 17 7 7 17"/></svg>
+          <div>Выберите торговую точку, введите сумму и нажмите «Выставить счёт».</div>
         </div>
+      </div>
 
-        <div class="paid" id="r-paid" hidden>
-          <div class="title" id="r-paid-title"></div>
-          <div class="op" id="r-paid-op"></div>
+      <!-- waiting -->
+      <div class="t-body" id="s-waiting" hidden>
+        <div class="t-merchant" id="w-merchant"></div>
+        <div class="t-legal" id="w-legal"></div>
+        <div class="t-amount" id="w-amount"></div>
+        <div class="t-meta">Заказ № <b class="mono" id="w-order"></b></div>
+        <div class="t-meta" id="w-purpose" hidden></div>
+        <div class="bt" aria-hidden="true">
+          <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+          <span class="core"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="7 7 17 17 12 22 12 2 17 7 7 17"/></svg></span>
         </div>
-        <div class="expired" id="r-expired" hidden>Срок действия QR-кода истёк</div>
-
-        <div class="qr-frame" id="r-frame">
-          <img id="r-img" alt="QR-код для оплаты через СБП" width="328" height="328">
+        <div class="t-wait">Ожидаем оплату по Bluetooth</div>
+        <div class="t-wait-hint">Откройте «Оплата» в приложении SmartPay и поднесите телефон к терминалу</div>
+        <div class="timer" id="w-timer-box">Осталось <b id="w-timer">5:00</b></div>
+        <div class="t-actions" style="width:100%;max-width:360px">
+          <button class="btn ghost" id="cancel" type="button">Отменить счёт</button>
         </div>
-        <div class="sbp-mark">Отсканируйте камерой в приложении банка</div>
-        <div class="purpose" id="r-purpose" hidden></div>
+        <div class="t-error" id="w-error" role="alert"></div>
+      </div>
 
-        <textarea class="payload" id="r-payload" readonly rows="3" aria-label="Ссылка QR-кода"></textarea>
-        <div class="row">
-          <button class="btn secondary" id="copy" type="button">Копировать ссылку</button>
-          <button class="btn" id="new-qr" type="button">Новый QR</button>
+      <!-- final: paid / cancelled / expired -->
+      <div class="t-body" id="s-final" hidden>
+        <div class="result-icon" id="f-icon">
+          <svg id="f-icon-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+          <svg id="f-icon-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+          <svg id="f-icon-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>
         </div>
-        <div class="toast" id="toast" aria-live="polite"></div>
-
-        <div class="history" id="history" hidden>
-          <h3>Оплаты по этому QR</h3>
-          <ul id="history-list"></ul>
+        <div class="t-title" id="f-title"></div>
+        <div class="t-amount" id="f-amount"></div>
+        <div class="t-meta" id="f-merchant"></div>
+        <dl class="receipt" id="f-receipt">
+          <dt>Заказ №</dt><dd class="mono" id="f-order"></dd>
+          <dt id="f-op-label">Операция</dt><dd class="mono" id="f-op"></dd>
+          <dt id="f-time-label">Время</dt><dd id="f-time"></dd>
+        </dl>
+        <div class="t-actions" style="width:100%;max-width:360px">
+          <button class="btn" id="new-invoice" type="button">Новый счёт</button>
         </div>
       </div>
     </section>
   </div>
-  <footer>Демонстрационный стенд. Реальные деньги не списываются.</footer>
+  <footer>Демонстрационный стенд. Bluetooth имитируется, реальные деньги не списываются.</footer>
 </div>
 
 <script>
 (function () {
   "use strict";
 
-  var POLL_MS = 2000;
+  var POLL_MS = 1500;
+  var STORAGE_KEY = "nspk.cashier.invoice";
   var rub = new Intl.NumberFormat("ru-RU", { style: "currency", currency: "RUB", minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  var timeFmt = new Intl.DateTimeFormat("ru-RU", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+  var timeFmt = new Intl.DateTimeFormat("ru-RU", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
 
   var $ = function (id) { return document.getElementById(id); };
-  var state = { type: "dynamic", merchants: [], qr: null, pollTimer: null, tickTimer: null, seenOps: {} };
+  var state = { merchants: [], invoice: null, deadline: 0, pollTimer: null, tickTimer: null, busy: false };
 
   function setText(el, text) { el.textContent = text == null ? "" : String(text); }
 
@@ -269,12 +328,12 @@
 
   function describeError(status, body) {
     if (body && typeof body.detail === "string") return body.detail;
-    if (status === 422) return "Проверьте сумму: от 0,01 до 1 000 000 ₽, не более двух знаков после запятой.";
+    if (status === 422) return "Проверьте данные: сумма от 0,01 до 1 000 000 ₽, не более двух знаков после запятой.";
     return "Не удалось выполнить запрос (" + status + ")";
   }
 
   function api(method, url, body) {
-    var opts = { method: method, headers: { "Accept": "application/json" } };
+    var opts = { method: method, headers: { "Accept": "application/json" }, cache: "no-store" };
     if (body !== undefined) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
@@ -287,20 +346,36 @@
     });
   }
 
-  // ---------- form ----------
+  function invoiceUrl(id, suffix) { return "/api/invoices/" + encodeURIComponent(id) + (suffix || ""); }
 
-  function renderMerchantMeta() {
-    var m = state.merchants.find(function (x) { return x.id === $("merchant").value; });
-    setText($("merchant-meta"), m ? m.legal_name + " · ИНН " + m.inn + " · MCC " + m.mcc + " · " + m.city : "");
+  function setHealth(ok) {
+    var b = $("health");
+    b.setAttribute("data-state", ok ? "ok" : "down");
+    setText(b, ok ? "НСПК онлайн" : "НСПК недоступна");
   }
 
-  function setType(type) {
-    state.type = type;
-    document.querySelectorAll(".segmented button").forEach(function (b) {
-      b.setAttribute("aria-pressed", String(b.getAttribute("data-type") === type));
-    });
-    $("amount-field").hidden = type !== "dynamic";
-    $("static-hint").hidden = type !== "static";
+  // ---------- form ----------
+
+  function currentMerchant() {
+    var id = $("merchant").value;
+    return state.merchants.find(function (x) { return x.id === id; }) || null;
+  }
+
+  function renderMerchant() {
+    var m = currentMerchant();
+    $("merchant-details").hidden = !m;
+    if (!m) return;
+    setText($("d-legal"), m.legal_name);
+    setText($("d-inn"), m.inn);
+    setText($("d-address"), m.city + ", " + m.address);
+    setText($("d-terminal"), m.terminal_id);
+    setText($("d-mcc"), m.mcc);
+    if (!state.invoice) setTerminalHeader(m);
+  }
+
+  function setTerminalHeader(m) {
+    setText($("t-name"), m ? m.name : "POS-терминал");
+    setText($("t-id"), m ? "TID " + m.terminal_id : "");
   }
 
   function loadMerchants() {
@@ -311,19 +386,19 @@
       list.forEach(function (m) {
         var opt = document.createElement("option");
         opt.value = m.id;
-        opt.textContent = m.name + " · MCC " + m.mcc;
+        opt.textContent = m.name + " · " + m.address;
         sel.appendChild(opt);
       });
-      renderMerchantMeta();
-      setText($("health"), "НСПК онлайн");
+      renderMerchant();
+      setHealth(true);
     }).catch(function () {
-      setText($("health"), "НСПК недоступна");
+      setHealth(false);
       showError("Не удалось загрузить список торговых точек. Обновите страницу.");
     });
   }
 
   function parseAmount(raw) {
-    var s = String(raw || "").trim().replace(/\s/g, "").replace(",", ".");
+    var s = String(raw || "").replace(/[\s ]/g, "").replace(",", ".");
     if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
     var n = Number(s);
     return n >= 0.01 && n <= 1000000 ? n : null;
@@ -331,26 +406,33 @@
 
   function onSubmit(ev) {
     ev.preventDefault();
+    if (state.busy) return;
     showError("");
-    var body = { merchant_id: $("merchant").value, type: state.type };
-    if (!body.merchant_id) { showError("Выберите торговую точку."); return; }
-    if (state.type === "dynamic") {
-      var amount = parseAmount($("amount").value);
-      if (amount === null) { showError("Введите сумму от 0,01 до 1 000 000 ₽ (не более 2 знаков после запятой)."); $("amount").focus(); return; }
-      body.amount = amount;
+    var merchant = currentMerchant();
+    if (!merchant) { showError("Выберите торговую точку."); return; }
+    var amount = parseAmount($("amount").value);
+    if (amount === null) {
+      showError("Введите сумму от 0,01 до 1 000 000 ₽ (не более двух знаков после запятой).");
+      $("amount").focus();
+      return;
     }
+    var body = { merchant_id: merchant.id, amount: amount };
     var purpose = $("purpose").value.trim();
     if (purpose) body.purpose = purpose;
 
-    var btn = $("submit");
-    btn.disabled = true;
-    api("POST", "/api/qr", body)
-      .then(showQr)
+    setBusy(true);
+    api("POST", "/api/invoices", body)
+      .then(function (inv) { setHealth(true); showInvoice(inv, true); })
       .catch(function (e) { showError(e.message); })
-      .finally(function () { btn.disabled = false; });
+      .finally(function () { setBusy(false); });
   }
 
-  // ---------- result ----------
+  function setBusy(busy) {
+    state.busy = busy;
+    $("submit").disabled = busy;
+  }
+
+  // ---------- terminal ----------
 
   function stopTimers() {
     clearTimeout(state.pollTimer);
@@ -359,166 +441,165 @@
     state.tickTimer = null;
   }
 
-  function showQr(qr) {
+  function showScreen(name) {
+    $("s-idle").hidden = name !== "idle";
+    $("s-waiting").hidden = name !== "waiting";
+    $("s-final").hidden = name !== "final";
+  }
+
+  function remember(id) {
+    try {
+      if (id) sessionStorage.setItem(STORAGE_KEY, id); else sessionStorage.removeItem(STORAGE_KEY);
+    } catch (e) { /* storage unavailable (private mode): resume after reload is just skipped */ }
+  }
+
+  // fresh: the invoice was just issued, so count its TTL from now (immune to browser/server clock skew);
+  // a resumed invoice can only be timed by its expires_at. The server decides expiry either way.
+  function showInvoice(inv, fresh) {
     stopTimers();
-    state.qr = qr;
-    state.seenOps = {};
-    $("empty").hidden = true;
-    $("result").hidden = false;
-    $("r-paid").hidden = true;
-    $("r-expired").hidden = true;
-    $("r-frame").classList.remove("dim");
-    $("history").hidden = true;
-    $("history-list").replaceChildren();
-    setText($("toast"), "");
+    state.invoice = inv;
+    state.deadline = fresh
+      ? Date.now() + (Date.parse(inv.expires_at) - Date.parse(inv.created_at))
+      : Date.parse(inv.expires_at);
+    setTerminalHeader(inv.merchant);
+    remember(inv.invoice_id);
+    applyStatus(inv);
+  }
 
-    setText($("r-sum"), qr.amount == null ? "Сумма — у покупателя" : rub.format(qr.amount));
-    setText($("r-merchant"), qr.merchant.name + " · MCC " + qr.merchant.mcc);
-    setText($("r-legal"), qr.merchant.legal_name + " · ИНН " + qr.merchant.inn);
-    setText($("r-purpose"), qr.purpose || "");
-    $("r-purpose").hidden = !qr.purpose;
-    $("r-img").src = "/api/qr/" + encodeURIComponent(qr.qrc_id) + "/image.svg";
-    $("r-payload").value = qr.payload;
-
-    if (qr.type === "dynamic") {
-      tick();
-      state.tickTimer = setInterval(tick, 1000);
-    } else {
-      setText($("r-timer"), "Статический · многоразовый");
-      $("r-timer").classList.remove("warn");
-    }
-    applyStatus(qr);
-    schedulePoll();
+  function renderWaiting(inv) {
+    showScreen("waiting");
+    setText($("w-merchant"), inv.merchant.name);
+    setText($("w-legal"), inv.merchant.legal_name + " · ИНН " + inv.merchant.inn);
+    setText($("w-amount"), rub.format(inv.amount));
+    setText($("w-order"), inv.order_number);
+    setText($("w-purpose"), inv.purpose || "");
+    $("w-purpose").hidden = !inv.purpose;
+    setText($("w-error"), "");
+    $("cancel").disabled = false;
+    tick();
+    if (!state.tickTimer) state.tickTimer = setInterval(tick, 500);
   }
 
   function tick() {
-    var qr = state.qr;
-    if (!qr || !qr.expires_at) return;
-    var left = Math.max(0, Math.floor((Date.parse(qr.expires_at) - Date.now()) / 1000));
-    var mm = String(Math.floor(left / 60)).padStart(2, "0");
-    var ss = String(left % 60).padStart(2, "0");
-    var pill = $("r-timer");
-    if (qr.status === "paid") { setText(pill, "Оплачен"); pill.classList.remove("warn"); return; }
-    setText(pill, left > 0 ? "Действует ещё " + mm + ":" + ss : "Истёк");
-    pill.classList.toggle("warn", left <= 60);
-    if (left === 0) { clearInterval(state.tickTimer); }
+    var left = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+    setText($("w-timer"), Math.floor(left / 60) + ":" + String(left % 60).padStart(2, "0"));
+    $("w-timer-box").classList.toggle("low", left <= 60);
   }
 
-  function showPaid(payment) {
-    setText($("r-paid-title"), "Оплачено ✓ " + rub.format(payment.amount));
-    setText($("r-paid-op"), "операция " + payment.operation_id + " · " + timeFmt.format(new Date(payment.paid_at)));
-    var box = $("r-paid");
-    box.hidden = false;
-    box.style.animation = "none";
-    void box.offsetWidth; // restart the animation for every new payment
-    box.style.animation = "";
+  function renderFinal(inv) {
+    showScreen("final");
+    stopTimers();
+    remember(null);
+    var kind = inv.status === "paid" ? "ok" : inv.status === "expired" ? "warn" : "bad";
+    $("f-icon").className = "result-icon " + kind;
+    $("f-icon-ok").style.display = kind === "ok" ? "" : "none";
+    $("f-icon-x").style.display = kind === "bad" ? "" : "none";
+    $("f-icon-clock").style.display = kind === "warn" ? "" : "none";
+
+    var titles = { paid: "Оплачено ✓", cancelled: "Счёт отменён", expired: "Срок действия счёта истёк" };
+    setText($("f-title"), titles[inv.status] || "");
+    var p = inv.payment;
+    setText($("f-amount"), rub.format(p ? p.amount : inv.amount));
+    setText($("f-merchant"), inv.merchant.name + " · " + inv.merchant.address);
+    setText($("f-order"), inv.order_number);
+    var paid = inv.status === "paid" && p;
+    $("f-op-label").hidden = !paid;
+    $("f-op").hidden = !paid;
+    setText($("f-op"), paid ? p.operation_id : "");
+    setText($("f-time-label"), paid ? "Время" : "Выставлен");
+    setText($("f-time"), timeFmt.format(new Date(paid ? p.paid_at : inv.created_at)));
+    $("new-invoice").focus();
   }
 
-  function addHistory(payment) {
-    var li = document.createElement("li");
-    var amount = document.createElement("b");
-    amount.textContent = rub.format(payment.amount);
-    var meta = document.createElement("span");
-    meta.textContent = timeFmt.format(new Date(payment.paid_at)) + " · " + payment.operation_id;
-    li.append(amount, meta);
-    $("history-list").prepend(li);
-    $("history").hidden = false;
-  }
-
-  function applyStatus(qr) {
-    state.qr = qr;
-    var p = qr.last_payment;
-    if (qr.type === "dynamic") {
-      if (qr.status === "paid" && p) {
-        showPaid(p);
-        $("r-frame").classList.add("dim");
-        stopTimers();
-        tick();
-        return false;
-      }
-      if (qr.status === "expired") {
-        $("r-expired").hidden = false;
-        $("r-frame").classList.add("dim");
-        stopTimers();
-        setText($("r-timer"), "Истёк");
-        return false;
-      }
-      return true;
+  function applyStatus(inv) {
+    state.invoice = inv;
+    if (inv.status === "waiting") {
+      renderWaiting(inv);
+      schedulePoll();
+    } else {
+      renderFinal(inv);
     }
-    // static: every new payment is shown (the latest one is in last_payment)
-    if (p && !state.seenOps[p.operation_id]) {
-      state.seenOps[p.operation_id] = true;
-      showPaid(p);
-      addHistory(p);
-    }
-    return true;
   }
 
   function schedulePoll() {
+    clearTimeout(state.pollTimer);
     state.pollTimer = setTimeout(poll, POLL_MS);
   }
 
   function poll() {
-    var current = state.qr;
+    var current = state.invoice;
     if (!current) return;
-    api("GET", "/api/qr/" + encodeURIComponent(current.qrc_id))
-      .then(function (qr) {
-        if (!state.qr || state.qr.qrc_id !== qr.qrc_id) return; // a new QR was issued meanwhile
-        if (applyStatus(qr)) schedulePoll();
+    api("GET", invoiceUrl(current.invoice_id))
+      .then(function (inv) {
+        setHealth(true);
+        if (!state.invoice || state.invoice.invoice_id !== inv.invoice_id) return; // replaced meanwhile
+        if (state.invoice.status !== "waiting") return; // a final state (cancel/paid) already arrived
+        applyStatus(inv);
       })
-      .catch(function () {
-        if (state.qr && state.qr.qrc_id === current.qrc_id) schedulePoll();
+      .catch(function (e) {
+        if (!state.invoice || state.invoice.invoice_id !== current.invoice_id) return;
+        if (e.status === 404) { resetInvoice(); showError("Счёт не найден."); return; }
+        if (!e.status) setHealth(false);
+        schedulePoll();
       });
   }
 
-  function resetQr() {
+  function onCancel() {
+    var current = state.invoice;
+    if (!current) return;
+    $("cancel").disabled = true;
+    setText($("w-error"), "");
+    api("POST", invoiceUrl(current.invoice_id, "/cancel"))
+      .then(function (inv) {
+        if (state.invoice && state.invoice.invoice_id === inv.invoice_id) applyStatus(inv);
+      })
+      .catch(function (e) {
+        if (!state.invoice || state.invoice.invoice_id !== current.invoice_id) return;
+        // 409: paid a moment ago — the next poll shows the receipt.
+        setText($("w-error"), e.message);
+        $("cancel").disabled = false;
+        clearTimeout(state.pollTimer);
+        poll();
+      });
+  }
+
+  function resetInvoice() {
     stopTimers();
-    state.qr = null;
-    $("result").hidden = true;
-    $("empty").hidden = false;
-    $("r-img").removeAttribute("src");
+    state.invoice = null;
+    remember(null);
+    showScreen("idle");
+    setTerminalHeader(currentMerchant());
     $("amount").value = "";
     $("purpose").value = "";
     showError("");
-    (state.type === "dynamic" ? $("amount") : $("merchant")).focus();
+    $("amount").focus();
   }
 
-  // ---------- clipboard ----------
-
-  function copyFallback(text) {
-    var ta = $("r-payload");
-    ta.focus();
-    ta.select();
-    ta.setSelectionRange(0, text.length);
-    var ok = false;
-    try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
-    return ok;
-  }
-
-  function onCopy() {
-    var text = $("r-payload").value;
-    var done = function (ok) {
-      setText($("toast"), ok ? "Ссылка скопирована" : "Выделено — нажмите Ctrl+C / ⌘C");
-      setTimeout(function () { setText($("toast"), ""); }, 2500);
-    };
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(copyFallback(text)); });
-    } else {
-      done(copyFallback(text));
-    }
+  function resume() {
+    var id = null;
+    try { id = sessionStorage.getItem(STORAGE_KEY); } catch (e) { id = null; }
+    if (!id || !/^B[A-Z0-9]{31}$/.test(id)) { remember(null); return; }
+    api("GET", invoiceUrl(id)).then(function (inv) {
+      if (state.invoice) return; // a new invoice was issued meanwhile
+      if (inv.status === "waiting") {
+        var sel = $("merchant");
+        sel.value = inv.merchant.id;
+        renderMerchant();
+        showInvoice(inv, false);
+      } else {
+        remember(null);
+      }
+    }).catch(function () { remember(null); });
   }
 
   // ---------- wiring ----------
 
-  document.querySelectorAll(".segmented button").forEach(function (b) {
-    b.addEventListener("click", function () { setType(b.getAttribute("data-type")); });
-  });
-  $("merchant").addEventListener("change", renderMerchantMeta);
-  $("qr-form").addEventListener("submit", onSubmit);
-  $("copy").addEventListener("click", onCopy);
-  $("new-qr").addEventListener("click", resetQr);
-  setType("dynamic");
-  loadMerchants();
+  $("merchant").addEventListener("change", renderMerchant);
+  $("invoice-form").addEventListener("submit", onSubmit);
+  $("cancel").addEventListener("click", onCancel);
+  $("new-invoice").addEventListener("click", resetInvoice);
+  showScreen("idle");
+  loadMerchants().then(resume);
 })();
 </script>
 </body>

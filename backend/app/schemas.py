@@ -1,6 +1,5 @@
 """Pydantic models for the API contract (docs/API.md)."""
 
-from decimal import Decimal
 from typing import Annotated, Literal, Optional
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator, model_validator
@@ -105,7 +104,7 @@ class PaymentRequest(RecommendRequest):
     card_id: Optional[int] = None
 
 
-Channel = Literal["manual", "sbp_qr"]
+Channel = Literal["manual", "sbp_qr", "ble"]  # sbp_qr: legacy rows (QR payments removed)
 
 
 class Transaction(BaseModel):
@@ -130,39 +129,32 @@ class PaymentResponse(BaseModel):
     recommendation: Recommendation
 
 
-class QrResolveRequest(_Strict):
-    payload: Annotated[str, StringConstraints(min_length=1, max_length=512)]
-
-
-class QrPayRequest(_Strict):
-    qrc_id: Annotated[str, StringConstraints(pattern=r"^A[SD][A-Z0-9]{30}$")]
-    amount: Optional[Annotated[float, Field(ge=0.01, le=1_000_000)]] = None  # NSPK limit
+class BlePayRequest(_Strict):
+    """Pay an invoice found "nearby"; the amount always comes from the invoice, never from the client."""
+    invoice_id: Annotated[str, StringConstraints(pattern=r"^B[A-Z0-9]{31}$")]
     card_id: Optional[int] = None
 
-    @field_validator("amount")
-    @classmethod
-    def _whole_kopecks(cls, value: Optional[float]) -> Optional[float]:
-        if value is not None and Decimal(repr(value)) != Decimal(repr(value)).quantize(Decimal("0.01")):
-            raise ValueError("Сумма должна быть в рублях с точностью до копеек")
-        return value
 
-
-class QrMerchant(BaseModel):
+class BleMerchant(BaseModel):
     name: str
     legal_name: str
     inn: str
     mcc: str
     city: str
+    address: str
+    terminal_id: str
 
 
-class QrResolve(BaseModel):
-    qrc_id: str
-    qr_type: Literal["static", "dynamic"]
-    merchant: QrMerchant
+class NearbyInvoice(BaseModel):
+    invoice_id: str
+    merchant: BleMerchant
     category: str
-    amount: Optional[float]
+    amount: float
     purpose: Optional[str]
-    recommendation: Optional[Recommendation]
+    order_number: str
+    created_at: str
+    expires_at: str
+    recommendation: Recommendation
 
 
 class CardStat(BaseModel):

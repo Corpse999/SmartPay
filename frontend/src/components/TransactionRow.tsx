@@ -3,7 +3,7 @@
 import { getCategory } from "@/lib/categories";
 import { formatTime } from "@/lib/format";
 import type { Transaction } from "@/lib/types";
-import { Money, SbpBadge } from "./ui";
+import { BleBadge, Money, SbpBadge } from "./ui";
 
 export function TransactionRow({ tx, showDate }: { tx: Transaction; showDate?: string }) {
   const cat = getCategory(tx.category);
@@ -19,7 +19,7 @@ export function TransactionRow({ tx, showDate }: { tx: Transaction; showDate?: s
       <div className="min-w-0 flex-1">
         <p className="flex min-w-0 items-center gap-1.5">
           <span className="truncate font-medium">{tx.merchant}</span>
-          {tx.channel === "sbp_qr" ? <SbpBadge /> : null}
+          {tx.channel === "ble" ? <BleBadge /> : tx.channel === "sbp_qr" ? <SbpBadge /> : null}
         </p>
         <p className="truncate text-[13px] text-muted">
           {showDate ?? formatTime(tx.created_at)}

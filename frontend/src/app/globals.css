@@ -223,25 +223,43 @@ body {
   animation: pop 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
-/* QR viewfinder scan line */
-@keyframes qr-scan {
+/* Bluetooth "radar": rings expanding from the icon while searching for a terminal */
+@keyframes ble-ring {
   0% {
-    top: 8%;
-    opacity: 0.2;
+    transform: scale(0.35);
+    opacity: 0.55;
   }
-  15%,
-  85% {
-    opacity: 1;
+  80% {
+    opacity: 0.08;
   }
   100% {
-    top: 92%;
-    opacity: 0.2;
+    transform: scale(1);
+    opacity: 0;
   }
 }
-.qr-scan-line {
-  top: 8%;
-  box-shadow: 0 0 12px 2px rgba(124, 116, 255, 0.7);
-  animation: qr-scan 2.2s ease-in-out infinite alternate;
+.ble-ring {
+  transform: scale(0.35);
+  opacity: 0;
+  animation: ble-ring 2.7s cubic-bezier(0.2, 0.6, 0.35, 1) infinite;
+}
+.ble-ring:nth-child(2) {
+  animation-delay: 0.9s;
+}
+.ble-ring:nth-child(3) {
+  animation-delay: 1.8s;
+}
+
+@keyframes ble-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}
+.ble-core {
+  animation: ble-breathe 2.7s ease-in-out infinite;
 }
 
 @keyframes check-draw {
@@ -258,9 +276,22 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .qr-scan-line {
+  /* Static concentric rings instead of the pulsing radar. */
+  .ble-ring {
     animation: none;
-    top: 50%;
+    opacity: 0.14;
+  }
+  .ble-ring:nth-child(1) {
+    transform: scale(0.55);
+  }
+  .ble-ring:nth-child(2) {
+    transform: scale(0.78);
+  }
+  .ble-ring:nth-child(3) {
+    transform: scale(1);
+  }
+  .ble-core {
+    animation: none;
   }
 
   *,

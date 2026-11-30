@@ -101,7 +101,18 @@ export function useNow(): number | null {
   );
 }
 
-const subscribeVisibility = (cb: () => void) => {
+const secondNow = () => Math.floor(Date.now() / 1000) * 1000;
+const subscribeSecond = (cb: () => void) => {
+  const t = window.setInterval(cb, 1000);
+  return () => window.clearInterval(t);
+};
+
+/** Current time (second precision, ticks every second) on the client, null during SSR. For countdowns. */
+export function useSecondNow(): number | null {
+  return useSyncExternalStore(subscribeSecond, secondNow, () => null);
+}
+
+const subscribeVisibility =(cb: () => void) => {
   document.addEventListener("visibilitychange", cb);
   return () => document.removeEventListener("visibilitychange", cb);
 };

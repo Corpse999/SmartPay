@@ -145,27 +145,9 @@ export const SystemIcon = (p: IconProps) => (
   </Base>
 );
 
-export const QrIcon = (p: IconProps) => (
+export const BluetoothIcon = (p: IconProps) => (
   <Base {...p}>
-    <rect x="3.5" y="3.5" width="6.5" height="6.5" rx="1.5" />
-    <rect x="14" y="3.5" width="6.5" height="6.5" rx="1.5" />
-    <rect x="3.5" y="14" width="6.5" height="6.5" rx="1.5" />
-    <path d="M14 14h2.5v2.5H14zM18 18h2.5v2.5H18zM18 14h2.5M14 18v2.5" />
-  </Base>
-);
-
-export const ImageIcon = (p: IconProps) => (
-  <Base {...p}>
-    <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
-    <circle cx="9" cy="10" r="1.8" />
-    <path d="m20.5 16-4.5-4.5-8.5 8" />
-  </Base>
-);
-
-export const LinkIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M10 14a4 4 0 0 0 5.7 0l3.1-3.1a4 4 0 0 0-5.7-5.7l-1.2 1.2" />
-    <path d="M14 10a4 4 0 0 0-5.7 0l-3.1 3.1a4 4 0 0 0 5.7 5.7l1.2-1.2" />
+    <path d="m6.5 7.5 11 9L12 21V3l5.5 4.5-11 9" />
   </Base>
 );
 
@@ -179,12 +161,5 @@ export const EditIcon = (p: IconProps) => (
 export const ChevronDownIcon = (p: IconProps) => (
   <Base {...p}>
     <path d="m6 9 6 6 6-6" />
-  </Base>
-);
-
-export const CameraIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M4 8.5A1.5 1.5 0 0 1 5.5 7h2.2l1.5-2.5h5.6L16.3 7h2.2A1.5 1.5 0 0 1 20 8.5v9a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 17.5v-9Z" />
-    <circle cx="12" cy="12.8" r="3.3" />
   </Base>
 );

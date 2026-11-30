@@ -83,9 +83,9 @@ interface Transaction {
   best_reward: number;        // what the best card would have given at that moment
   was_optimal: boolean;       // reward >= best_reward - 0.005
   created_at: string;
-  channel: "manual" | "sbp_qr";   // how the payment was made ("manual" = POST /api/payments)
-  mcc: string | null;             // merchant category code (SBP QR payments only)
-  operation_id: string | null;    // NSPK operation id (SBP QR payments only)
+  channel: "manual" | "ble" | "sbp_qr"; // "manual" = POST /api/payments, "ble" = Bluetooth payment, "sbp_qr" = legacy rows only
+  mcc: string | null;             // merchant category code (Bluetooth payments only)
+  operation_id: string | null;    // NSPK operation id (Bluetooth payments only)
 }
 ```
 
@@ -117,4 +117,4 @@ All rewards rounded to 2 decimals.
 
 On first startup with an empty DB the demo seed is applied automatically.
 
-SBP QR payments (`POST /api/qr/resolve`, `POST /api/qr/pay`) are specified in `SBP_QR.md`.
+Bluetooth payments (`GET /api/ble/nearby`, `POST /api/ble/pay`) are specified in `BLE_PAY.md`.

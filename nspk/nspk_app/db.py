@@ -1,4 +1,4 @@
-"""NSPK SQLite storage: QR codes and payments (stdlib sqlite3, parameterized SQL only)."""
+"""NSPK SQLite storage: terminal invoices and their payments (stdlib sqlite3, parameterized SQL only)."""
 
 import os
 import sqlite3
@@ -8,47 +8,57 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Optional
 
-from nspk_app import qr
-from nspk_app.merchants import MERCHANT_BANK, get_merchant
-from nspk_app.schemas import LastPayment, PaymentOut, QrCreate, QrInfo
+from nspk_app import ids
+from nspk_app.merchants import get_merchant
+from nspk_app.schemas import Invoice, InvoiceCreate, InvoicePayment, PaymentOut
 
 NSPK_DIR = Path(__file__).resolve().parent.parent
 DEFAULT_DB_PATH = NSPK_DIR / "data" / "nspk.db"
-DYNAMIC_TTL = timedelta(minutes=15)
+INVOICE_TTL = timedelta(minutes=5)
+NEARBY_LIMIT = 10
+ORDER_NUMBER_MODULO = 1_000_000  # order_number is 6 digits; the counter wraps after 999999
 
+# Legacy QR tables (qr_codes, payments, payment_keys) may exist in older databases. They are left
+# untouched: not created, not read, not altered, not dropped.
 SCHEMA = """
-CREATE TABLE IF NOT EXISTS qr_codes (
-    qrc_id TEXT PRIMARY KEY,
-    type TEXT NOT NULL CHECK (type IN ('static', 'dynamic')),
+CREATE TABLE IF NOT EXISTS invoices (
+    seq INTEGER PRIMARY KEY AUTOINCREMENT,  -- source of order_number, never reused
+    invoice_id TEXT NOT NULL UNIQUE,
     merchant_id TEXT NOT NULL,
-    amount_kopecks INTEGER,
+    amount_kopecks INTEGER NOT NULL CHECK (amount_kopecks > 0),
     purpose TEXT,
-    payload TEXT NOT NULL,
     created_at TEXT NOT NULL,
-    expires_at TEXT,
-    paid_at TEXT
+    expires_at TEXT NOT NULL,
+    paid_at TEXT,
+    cancelled_at TEXT,
+    CHECK (paid_at IS NULL OR cancelled_at IS NULL)
 );
-CREATE TABLE IF NOT EXISTS payments (
+-- Open (not paid, not cancelled) invoices: the nearby scan and "one active invoice per terminal".
+CREATE INDEX IF NOT EXISTS ix_invoices_open ON invoices(merchant_id, expires_at)
+    WHERE paid_at IS NULL AND cancelled_at IS NULL;
+CREATE TABLE IF NOT EXISTS invoice_payments (
     operation_id TEXT PRIMARY KEY,
-    qrc_id TEXT NOT NULL REFERENCES qr_codes(qrc_id),
+    invoice_id TEXT NOT NULL UNIQUE REFERENCES invoices(invoice_id),  -- an invoice is paid at most once
     amount_kopecks INTEGER NOT NULL,
     payer_bank TEXT NOT NULL,
     payer_ref TEXT,
     paid_at TEXT NOT NULL
 );
-CREATE INDEX IF NOT EXISTS ix_payments_qrc_id ON payments(qrc_id, paid_at);
--- Idempotency keys: (payer_bank, payer_ref) -> the payment it created. A separate table (not a UNIQUE
--- index on payments) so databases with legacy duplicate payer_ref values still start.
-CREATE TABLE IF NOT EXISTS payment_keys (
+-- Idempotency keys: (payer_bank, payer_ref) -> the payment it created.
+CREATE TABLE IF NOT EXISTS invoice_payment_keys (
     payer_bank TEXT NOT NULL,
     payer_ref TEXT NOT NULL,
-    operation_id TEXT NOT NULL REFERENCES payments(operation_id),
+    operation_id TEXT NOT NULL REFERENCES invoice_payments(operation_id),
     PRIMARY KEY (payer_bank, payer_ref)
 );
 """
 
-ALREADY_PAID = "QR-код уже оплачен"
-EXPIRED = "Срок действия QR-кода истёк"
+MERCHANT_NOT_FOUND = "ТСП не найдено"
+INVOICE_NOT_FOUND = "Счёт не найден"
+ALREADY_PAID = "Счёт уже оплачен"
+CANCELLED = "Счёт отменён"
+EXPIRED = "Срок действия счёта истёк"
+AMOUNT_MISMATCH = "Сумма не совпадает с суммой счёта"
 IDEMPOTENCY_CONFLICT = "Конфликт идемпотентного ключа"
 
 
@@ -56,11 +66,11 @@ class NspkError(Exception):
     status_code = 400
 
 
-class QrNotFound(NspkError):
+class NotFound(NspkError):
     status_code = 404
 
 
-class QrConflict(NspkError):
+class Conflict(NspkError):
     status_code = 409
 
 
@@ -97,7 +107,7 @@ def get_conn() -> Iterator[sqlite3.Connection]:
 
 @contextmanager
 def write_tx(conn: sqlite3.Connection) -> Iterator[sqlite3.Connection]:
-    """IMMEDIATE takes the write lock up front, so check-then-pay is atomic across processes."""
+    """IMMEDIATE takes the write lock up front, so check-then-write is atomic across processes."""
     conn.execute("BEGIN IMMEDIATE")
     try:
         yield conn
@@ -117,148 +127,177 @@ def utc_now() -> datetime:
 
 
 def iso(dt: datetime) -> str:
+    """UTC ISO-8601 with seconds. All stored timestamps use this format, so they compare as strings."""
     return dt.astimezone(timezone.utc).isoformat(timespec="seconds")
 
 
-# ---------- QR codes ----------
+# ---------- invoices ----------
 
 def _status(row: sqlite3.Row, now: datetime) -> str:
-    if row["type"] == "static":
-        return "active"
     if row["paid_at"] is not None:
         return "paid"
+    if row["cancelled_at"] is not None:
+        return "cancelled"
     if now >= datetime.fromisoformat(row["expires_at"]):
         return "expired"
-    return "active"
+    return "waiting"
 
 
-def _last_payment(conn: sqlite3.Connection, qrc_id: str) -> Optional[LastPayment]:
-    row = conn.execute(
-        "SELECT * FROM payments WHERE qrc_id = ? ORDER BY paid_at DESC, rowid DESC LIMIT 1",
-        (qrc_id,),
-    ).fetchone()
+def _payment(conn: sqlite3.Connection, invoice_id: str) -> Optional[InvoicePayment]:
+    row = conn.execute("SELECT * FROM invoice_payments WHERE invoice_id = ?", (invoice_id,)).fetchone()
     if row is None:
         return None
-    return LastPayment(operation_id=row["operation_id"], amount=qr.from_kopecks(row["amount_kopecks"]),
-                       payer_bank=row["payer_bank"], paid_at=row["paid_at"])
+    return InvoicePayment(operation_id=row["operation_id"], amount=ids.from_kopecks(row["amount_kopecks"]),
+                          payer_bank=row["payer_bank"], paid_at=row["paid_at"])
 
 
-def _row_to_qr(conn: sqlite3.Connection, row: sqlite3.Row, now: datetime) -> QrInfo:
+def _row_to_invoice(conn: sqlite3.Connection, row: sqlite3.Row, now: datetime) -> Invoice:
     merchant = get_merchant(row["merchant_id"])
     assert merchant is not None, "merchant registry is static"
-    kop = row["amount_kopecks"]
-    return QrInfo(
-        qrc_id=row["qrc_id"],
-        type=row["type"],
-        payload=row["payload"],
+    status = _status(row, now)
+    return Invoice(
+        invoice_id=row["invoice_id"],
         merchant=merchant,
-        amount=None if kop is None else qr.from_kopecks(kop),
+        amount=ids.from_kopecks(row["amount_kopecks"]),
         purpose=row["purpose"],
-        status=_status(row, now),
+        order_number=f"{row['seq'] % ORDER_NUMBER_MODULO:06d}",
+        status=status,
         created_at=row["created_at"],
         expires_at=row["expires_at"],
-        last_payment=_last_payment(conn, row["qrc_id"]),
+        payment=_payment(conn, row["invoice_id"]) if status == "paid" else None,
     )
 
 
-def create_qr(conn: sqlite3.Connection, data: QrCreate) -> QrInfo:
+def _invoice_row(conn: sqlite3.Connection, invoice_id: str) -> Optional[sqlite3.Row]:
+    return conn.execute("SELECT * FROM invoices WHERE invoice_id = ?", (invoice_id,)).fetchone()
+
+
+def get_invoice(conn: sqlite3.Connection, invoice_id: str) -> Optional[Invoice]:
+    row = _invoice_row(conn, invoice_id)
+    return _row_to_invoice(conn, row, utc_now()) if row else None
+
+
+def create_invoice(conn: sqlite3.Connection, data: InvoiceCreate) -> Invoice:
+    """Must be called inside write_tx. A terminal has one active invoice: issuing a new one cancels
+    the merchant's other waiting invoices (expired ones keep their status)."""
     if get_merchant(data.merchant_id) is None:
-        raise QrNotFound("ТСП не найдено")
+        raise NotFound(MERCHANT_NOT_FOUND)
     now = utc_now()
-    qrc_id = qr.new_qrc_id(data.type)
-    kop = None if data.amount is None else qr.to_kopecks(data.amount)
-    payload = qr.build_payload(qrc_id, data.type, MERCHANT_BANK, kop)
-    expires = iso(now + DYNAMIC_TTL) if data.type == "dynamic" else None
+    now_iso = iso(now)
     conn.execute(
-        "INSERT INTO qr_codes (qrc_id, type, merchant_id, amount_kopecks, purpose, payload, "
-        "created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-        (qrc_id, data.type, data.merchant_id, kop, data.purpose, payload, iso(now), expires),
+        "UPDATE invoices SET cancelled_at = ? WHERE merchant_id = ? AND paid_at IS NULL "
+        "AND cancelled_at IS NULL AND expires_at > ?",
+        (now_iso, data.merchant_id, now_iso),
     )
-    return get_qr(conn, qrc_id)  # type: ignore[return-value]
+    invoice_id = ids.new_invoice_id()
+    conn.execute(
+        "INSERT INTO invoices (invoice_id, merchant_id, amount_kopecks, purpose, created_at, expires_at) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (invoice_id, data.merchant_id, ids.to_kopecks(data.amount), data.purpose, now_iso,
+         iso(now + INVOICE_TTL)),
+    )
+    return _row_to_invoice(conn, _invoice_row(conn, invoice_id), now)  # type: ignore[arg-type]
 
 
-def _qr_row(conn: sqlite3.Connection, qrc_id: str) -> Optional[sqlite3.Row]:
-    return conn.execute("SELECT * FROM qr_codes WHERE qrc_id = ?", (qrc_id,)).fetchone()
+def cancel_invoice(conn: sqlite3.Connection, invoice_id: str) -> Invoice:
+    """Must be called inside write_tx. waiting -> cancelled; cancelled/expired are returned as is."""
+    row = _invoice_row(conn, invoice_id)
+    if row is None:
+        raise NotFound(INVOICE_NOT_FOUND)
+    now = utc_now()
+    status = _status(row, now)
+    if status == "paid":
+        raise Conflict(ALREADY_PAID)
+    if status == "waiting":
+        conn.execute(
+            "UPDATE invoices SET cancelled_at = ? WHERE invoice_id = ? AND paid_at IS NULL "
+            "AND cancelled_at IS NULL",
+            (iso(now), invoice_id),
+        )
+        row = _invoice_row(conn, invoice_id)
+    return _row_to_invoice(conn, row, now)  # type: ignore[arg-type]
 
 
-def get_qr(conn: sqlite3.Connection, qrc_id: str) -> Optional[QrInfo]:
-    row = _qr_row(conn, qrc_id)
-    return _row_to_qr(conn, row, utc_now()) if row else None
-
-
-def get_payload(conn: sqlite3.Connection, qrc_id: str) -> Optional[str]:
-    row = _qr_row(conn, qrc_id)
-    return row["payload"] if row else None
+def nearby_invoices(conn: sqlite3.Connection) -> list[Invoice]:
+    """The "BLE scan": waiting invoices, newest first, at most NEARBY_LIMIT."""
+    now = utc_now()
+    rows = conn.execute(
+        "SELECT * FROM invoices WHERE paid_at IS NULL AND cancelled_at IS NULL AND expires_at > ? "
+        "ORDER BY seq DESC LIMIT ?",
+        (iso(now), NEARBY_LIMIT),
+    ).fetchall()
+    return [_row_to_invoice(conn, row, now) for row in rows]
 
 
 # ---------- payments ----------
 
 def _payment_out(row: sqlite3.Row) -> PaymentOut:
-    return PaymentOut(operation_id=row["operation_id"], qrc_id=row["qrc_id"],
-                      amount=qr.from_kopecks(row["amount_kopecks"]), paid_at=row["paid_at"])
+    return PaymentOut(operation_id=row["operation_id"], invoice_id=row["invoice_id"],
+                      amount=ids.from_kopecks(row["amount_kopecks"]), paid_at=row["paid_at"])
 
 
-def _replay(conn: sqlite3.Connection, *, qrc_id: str, kop: int, payer_bank: str,
+def _replay(conn: sqlite3.Connection, *, invoice_id: str, kop: int, payer_bank: str,
             payer_ref: str) -> Optional[PaymentOut]:
     """The payment already created with this idempotency key, or None if the key is new.
 
-    Same key with a different qrc_id/amount is a client bug -> 409, nothing is paid.
+    Same key with a different invoice/amount is a client bug -> 409, nothing is paid.
     """
     row = conn.execute(
-        "SELECT p.* FROM payment_keys k JOIN payments p ON p.operation_id = k.operation_id "
+        "SELECT p.* FROM invoice_payment_keys k JOIN invoice_payments p ON p.operation_id = k.operation_id "
         "WHERE k.payer_bank = ? AND k.payer_ref = ?",
         (payer_bank, payer_ref),
     ).fetchone()
     if row is None:
         return None
-    if row["qrc_id"] != qrc_id or row["amount_kopecks"] != kop:
-        raise QrConflict(IDEMPOTENCY_CONFLICT)
+    if row["invoice_id"] != invoice_id or row["amount_kopecks"] != kop:
+        raise Conflict(IDEMPOTENCY_CONFLICT)
     return _payment_out(row)
 
 
-def pay(conn: sqlite3.Connection, *, qrc_id: str, amount: float, payer_bank: str,
+def pay(conn: sqlite3.Connection, *, invoice_id: str, amount: float, payer_bank: str,
         payer_ref: Optional[str]) -> PaymentOut:
-    """Must be called inside write_tx: a dynamic QR can be paid only once.
+    """Must be called inside write_tx: an invoice can be paid only once.
 
     (payer_bank, payer_ref) is an idempotency key: repeating a request returns the original
-    operation (checked first, so a retry still succeeds after the QR became paid/expired).
+    operation (checked first, so a retry still succeeds after the invoice became paid/expired).
     """
-    kop = qr.to_kopecks(amount)
+    kop = ids.to_kopecks(amount)
     if payer_ref is not None:
-        original = _replay(conn, qrc_id=qrc_id, kop=kop, payer_bank=payer_bank, payer_ref=payer_ref)
+        original = _replay(conn, invoice_id=invoice_id, kop=kop, payer_bank=payer_bank, payer_ref=payer_ref)
         if original is not None:
             return original
 
-    row = _qr_row(conn, qrc_id)
+    row = _invoice_row(conn, invoice_id)
     if row is None:
-        raise QrNotFound("QR-код не найден")
+        raise NotFound(INVOICE_NOT_FOUND)
     now = utc_now()
     status = _status(row, now)
     if status == "paid":
-        raise QrConflict(ALREADY_PAID)
+        raise Conflict(ALREADY_PAID)
+    if status == "cancelled":
+        raise Conflict(CANCELLED)
     if status == "expired":
-        raise QrConflict(EXPIRED)
-
-    if row["type"] == "dynamic" and kop != row["amount_kopecks"]:
-        raise AmountMismatch("Сумма не совпадает с суммой QR-кода")
+        raise Conflict(EXPIRED)
+    if kop != row["amount_kopecks"]:
+        raise AmountMismatch(AMOUNT_MISMATCH)
 
     paid_at = iso(now)
-    if row["type"] == "dynamic":
-        # Conditional update as a second guard on top of BEGIN IMMEDIATE.
-        updated = conn.execute(
-            "UPDATE qr_codes SET paid_at = ? WHERE qrc_id = ? AND paid_at IS NULL", (paid_at, qrc_id)
-        ).rowcount
-        if updated != 1:
-            raise QrConflict(ALREADY_PAID)
+    # Conditional update as a second guard on top of BEGIN IMMEDIATE.
+    updated = conn.execute(
+        "UPDATE invoices SET paid_at = ? WHERE invoice_id = ? AND paid_at IS NULL AND cancelled_at IS NULL",
+        (paid_at, invoice_id),
+    ).rowcount
+    if updated != 1:
+        raise Conflict(ALREADY_PAID)
 
-    operation_id = qr.new_operation_id()
+    operation_id = ids.new_operation_id()
     conn.execute(
-        "INSERT INTO payments (operation_id, qrc_id, amount_kopecks, payer_bank, payer_ref, paid_at) "
+        "INSERT INTO invoice_payments (operation_id, invoice_id, amount_kopecks, payer_bank, payer_ref, paid_at) "
         "VALUES (?, ?, ?, ?, ?, ?)",
-        (operation_id, qrc_id, kop, payer_bank, payer_ref, paid_at),
+        (operation_id, invoice_id, kop, payer_bank, payer_ref, paid_at),
     )
     if payer_ref is not None:
-        conn.execute("INSERT INTO payment_keys (payer_bank, payer_ref, operation_id) VALUES (?, ?, ?)",
+        conn.execute("INSERT INTO invoice_payment_keys (payer_bank, payer_ref, operation_id) VALUES (?, ?, ?)",
                      (payer_bank, payer_ref, operation_id))
-    return PaymentOut(operation_id=operation_id, qrc_id=qrc_id, amount=qr.from_kopecks(kop),
+    return PaymentOut(operation_id=operation_id, invoice_id=invoice_id, amount=ids.from_kopecks(kop),
                       paid_at=paid_at)

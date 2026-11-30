@@ -7,7 +7,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app import db, seed
-from app.routers import cards, meta, payments, qr
+from app.routers import ble, cards, meta, payments
 
 
 @asynccontextmanager
@@ -34,4 +34,4 @@ app.add_middleware(
 app.include_router(meta.router)
 app.include_router(cards.router)
 app.include_router(payments.router)
-app.include_router(qr.router)
+app.include_router(ble.router)

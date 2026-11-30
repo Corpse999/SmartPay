@@ -150,7 +150,7 @@ export default function ManualPayPage() {
 
   return (
     <div className="animate-fade-up">
-      <PageHeader title="Оплата без QR" subtitle="Выберите магазин и сумму — подберём лучшую карту" backHref="/pay" />
+      <PageHeader title="Ручной ввод" subtitle="Выберите магазин и сумму — подберём лучшую карту" backHref="/pay" />
 
       {cards.data && noActiveCards ? (
         <EmptyState

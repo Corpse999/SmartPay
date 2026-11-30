@@ -118,3 +118,25 @@ export function formatShortDate(iso: string, now: Date): string {
   const time = formatTime(iso);
   return time ? `${label}, ${time}` : label;
 }
+
+const dateTimeFmt = new Intl.DateTimeFormat("ru-RU", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  hour: "2-digit",
+  minute: "2-digit",
+});
+
+/** `30 ноября 2026 г. в 12:00` (local time); empty string for an invalid date. */
+export function formatDateTime(iso: string): string {
+  const d = new Date(iso);
+  return Number.isNaN(d.getTime()) ? "" : dateTimeFmt.format(d);
+}
+
+/** Countdown `m:ss` for a non-negative duration in ms (rounded up, so «0:00» only when time is out). */
+export function formatCountdown(ms: number): string {
+  const total = Math.max(0, Math.ceil(ms / 1000));
+  const m = Math.floor(total / 60);
+  const s = total % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
+}

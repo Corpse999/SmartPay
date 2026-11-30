@@ -22,24 +22,34 @@ Bind to `127.0.0.1` (uvicorn's default) — the demo has no user authentication;
 - Existing databases are migrated on startup (new `transactions` columns `channel`, `mcc`,
   `operation_id` are added with `ALTER TABLE`; data is kept).
 
-## SBP QR payments
+## Payment by Bluetooth (demo)
 
-Contract: `../docs/SBP_QR.md`. `POST /api/qr/resolve` parses a scanned SBP link (strict format + CRC),
-asks the demo NSPK (`../nspk`, port 8001) for merchant/amount, maps MCC to a cashback category and
-ranks cards; `POST /api/qr/pay` resolves the QR (outside the DB lock), then in one write transaction
-records the transaction and pays at NSPK with a per-attempt idempotency key `payer_ref`. An unknown
-outcome (timeout, 5xx, malformed response) is retried with the same key; a definite NSPK rejection
-rolls the transaction back. See `../docs/SBP_QR.md` for the remaining reconciliation gap.
+Contract: `../docs/BLE_PAY.md`. Bluetooth is simulated: "scanning for a terminal nearby" is a poll of the
+demo NSPK (`../nspk`, port 8001).
+
+- `GET /api/ble/nearby` — waiting invoices of terminals "nearby" (NSPK `GET /api/nearby`), each with
+  merchant details, cashback category (from MCC) and card ranking for the invoice amount
+  (`best: null` if there are no active cards). Malformed or non-waiting items from NSPK are dropped;
+  NSPK down / invalid response -> 502.
+- `POST /api/ble/pay` `{invoice_id, card_id?}` -> 201 `PaymentResponse`. The amount comes from the
+  invoice. The invoice is fetched outside the DB lock, then in one write transaction the bank ranks
+  cards, records the transaction (`channel = "ble"`), pays at NSPK with a per-request idempotency key
+  `payer_ref` and stores `operation_id`. An unknown outcome (timeout, 5xx, malformed/inconsistent
+  response) is retried with the same key; a definite NSPK rejection rolls the transaction back.
+  If every attempt is ambiguous the user gets 502 "статус платежа уточняется" and `payer_ref` is logged
+  for reconciliation.
+
+Old `sbp_qr` transactions stay readable in the history; the QR endpoints were removed.
 
 Env (same values as in the NSPK service):
 
-- `NSPK_URL` — NSPK base URL, default `http://localhost:8001` (timeout 5 s)
+- `NSPK_URL` — NSPK base URL, default `http://localhost:8001` (timeout 5 s; env proxies and redirects
+  are ignored so the token goes only there)
 - `NSPK_BANK_TOKEN` — shared secret sent as `X-Bank-Token`, default `demo-bank-token`
   (a public demo value: set your own secret in both services if NSPK is reachable by anyone else)
-- `NSPK_QR_HOST` — the only accepted QR link host, default `qr.nspk.demo`
 
-To try the full flow, start NSPK too (see `../nspk/README.md`), open the cashier page
-http://localhost:8001/ and paste the generated link into `POST /api/qr/resolve`.
+To try the full flow, start NSPK too (see `../nspk/README.md`), issue an invoice on the cashier page
+http://localhost:8001/ and call `GET /api/ble/nearby`, then `POST /api/ble/pay`.
 
 ## Tests
 
@@ -48,9 +58,8 @@ cd backend
 pytest
 ```
 
-Tests use a temporary SQLite DB per test. NSPK is replaced with a fake in `tests/test_sbp.py`;
-one end-to-end test runs the real NSPK app in-process (needs `segno`, i.e.
-`pip install -r ../nspk/requirements.txt`; it is skipped if `segno` is missing).
+Tests use a temporary SQLite DB per test. NSPK is replaced with a fake in `tests/test_ble.py`;
+the end-to-end tests there run the real NSPK app (`../nspk`) in-process (skipped if it is absent).
 
 ## Layout
 
@@ -61,6 +70,6 @@ one end-to-end test runs the real NSPK app in-process (needs `segno`, i.e.
 - `app/services/recommender.py` — pure ranking function
 - `app/services/payments.py` — payment recording
 - `app/mcc.py` — MCC → cashback category
-- `app/sbp.py` — SBP QR link parser, NSPK HTTP client (stdlib `urllib`)
+- `app/terminal.py` — NSPK terminal client (stdlib `urllib`), response validation
 - `app/seed.py` — demo data
-- `app/routers/` — HTTP endpoints (`qr.py` — SBP QR)
+- `app/routers/` — HTTP endpoints (`ble.py` — payment by Bluetooth)
