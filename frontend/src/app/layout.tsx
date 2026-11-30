@@ -21,7 +21,7 @@ export const metadata: Metadata = {
   appleWebApp: {
     capable: true,
     title: "SmartPay",
-    statusBarStyle: "default",
+    statusBarStyle: "black-translucent",
   },
   formatDetection: { telephone: false },
   icons: {
@@ -50,20 +50,15 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         >
           Перейти к содержимому
         </a>
-        {/* Opaque strip under the iOS status bar. With viewport-fit=cover, scrolled content would otherwise
-            pass under it and iOS Safari renders that edge blurred; a fixed solid element covers the area
-            and also gives Safari a colour to tint its top bar with. */}
-        <div
-          aria-hidden="true"
-          className="pointer-events-none fixed inset-x-0 top-0 z-40 bg-bg"
-          style={{ height: "env(safe-area-inset-top)" }}
-        />
+        {/* Deliberately no fixed element at the top edge: on iOS 26 a fixed top element makes WebKit build its
+            own scroll-edge blur/tint ("plate") from it. The status bar (statusBarStyle "black-translucent")
+            is drawn over the plain page background; <main> padding keeps content clear of it. */}
         <main
           id="main"
           className="mx-auto w-full max-w-[480px] px-4"
           style={{
-            paddingTop: "calc(env(safe-area-inset-top) + 12px)",
-            paddingBottom: "calc(env(safe-area-inset-bottom) + 104px)",
+            paddingTop: "calc(env(safe-area-inset-top) + var(--top-gap))",
+            paddingBottom: "calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 38px)",
           }}
         >
           {children}

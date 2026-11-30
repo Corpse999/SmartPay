@@ -390,7 +390,7 @@ export default function ManualPayPage() {
       {selected && category && amountValid ? (
         <div
           className="sticky z-30 -mx-4 mt-4 bg-gradient-to-t from-bg from-70% to-transparent px-4 pt-5 pb-3"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + 78px)" }}
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 12px)" }}
         >
           {payError ? (
             <div className="mb-3">

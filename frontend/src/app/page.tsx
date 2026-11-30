@@ -166,7 +166,7 @@ export default function HomePage() {
           </LoadingBlock>
         ) : (
           <div
-            className="no-scrollbar -mx-4 -mb-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pt-1 pb-10"
+            className="no-scrollbar -mx-4 -mb-6 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto overscroll-x-contain px-4 pt-1 pb-10"
             role="list"
             aria-label="Карты"
           >
@@ -175,7 +175,8 @@ export default function HomePage() {
                 key={c.id}
                 href={`/cards/${c.id}`}
                 role="listitem"
-                className="w-[74%] shrink-0 snap-start rounded-card transition-transform active:scale-[0.98]"
+                draggable={false}
+                className="w-[74%] shrink-0 snap-start snap-always rounded-card transition-transform pointer-fine:active:scale-[0.98]"
                 aria-label={`${c.bank} ${c.name}, карта •••• ${c.last4}, до ${formatRate(maxRate(c))}${c.is_active ? "" : ", неактивна"}`}
               >
                 <BankCardVisual {...c} size="md" badge={`до ${formatRate(maxRate(c))}`} />
@@ -184,7 +185,8 @@ export default function HomePage() {
             <Link
               href="/cards/new"
               role="listitem"
-              className="flex w-[34%] shrink-0 snap-start flex-col items-center justify-center gap-2.5 rounded-card border-[1.5px] border-dashed border-line-strong px-2 text-center text-[13px] leading-tight font-semibold text-muted transition-colors hover:bg-surface hover:text-fg"
+              draggable={false}
+              className="flex w-[34%] shrink-0 snap-end snap-always flex-col items-center justify-center gap-2.5 rounded-card border-[1.5px] border-dashed border-line-strong px-2 text-center text-[13px] leading-tight font-semibold text-muted transition-colors hover:bg-surface hover:text-fg"
             >
               <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-soft text-accent">
                 <PlusIcon size={20} />

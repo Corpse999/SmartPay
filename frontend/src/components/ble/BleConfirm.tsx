@@ -181,7 +181,7 @@ export function BleConfirm({
       {/* Pay: sticky panel above the tab bar */}
       <div
         className="sticky z-30 -mx-4 mt-4 bg-gradient-to-t from-bg from-75% to-transparent px-4 pt-6 pb-3"
-        style={{ bottom: "calc(env(safe-area-inset-bottom) + 78px)" }}
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + var(--tabbar-h) + 12px)" }}
       >
         {expired ? (
           <div role="alert" className="mb-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning shadow-soft">
