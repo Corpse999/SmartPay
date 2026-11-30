@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useId, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useId, useState, type FormEvent, type ReactNode } from "react";
 import { BankCardVisual, CARD_COLORS, CARD_COLOR_LABELS, cardColorClass, PAYMENT_SYSTEM_LABELS, PaymentMark } from "./BankCard";
 import { PAYMENT_SYSTEM_FONT_CLASS } from "@/lib/brandFonts";
 import { CategoryGlyph } from "./CategoryIcon";
@@ -175,6 +175,25 @@ export function CardForm({ card }: { card?: Card }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState<unknown>(null);
+
+  // With cacheComponents the route is kept alive (React Activity) after router.push, so this
+  // state would survive and the next visit to /cards/new would show a stuck "Сохраняем…" form.
+  // Effect cleanup runs when the route is hidden: reset the per-visit state then.
+  const isEdit = card !== undefined;
+  useEffect(() => {
+    return () => {
+      if (!isEdit) {
+        setF(initialState());
+        setNextKey(1);
+      }
+      setSubmitted(false);
+      setSaving(false);
+      setServerError(null);
+      setConfirmDelete(false);
+      setDeleting(false);
+      setDeleteError(null);
+    };
+  }, [isEdit]);
 
   const { errors } = validate(f);
   const shown: Errors = submitted ? errors : {};
