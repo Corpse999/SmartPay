@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { DetailRow, merchantAddress } from "@/components/ble/common";
+import { CategoryIcon } from "@/components/CategoryIcon";
 import { BluetoothIcon, CheckIcon } from "@/components/icons";
 import { BleBadge, btn, Money, Surface } from "@/components/ui";
 import { getCategory } from "@/lib/categories";
@@ -52,25 +53,25 @@ export function BleSuccess({
             <path className="animate-check-draw" d="m5 12.5 4.5 4.5L19 7.5" />
           </svg>
         </span>
-        <h1 ref={headingRef} tabIndex={-1} className="mt-5 text-2xl font-bold tracking-tight outline-none">
+        <h1 ref={headingRef} tabIndex={-1} className="display mt-5 text-[26px] font-bold outline-none">
           Оплачено
         </h1>
-        <p className="mt-1 flex max-w-full items-center gap-1.5 text-muted">
-          <span aria-hidden="true">{cat.icon}</span>
+        <p className="mt-1.5 flex max-w-full items-center gap-2 text-muted">
+          <CategoryIcon id={cat.id} size="xs" />
           <span className="min-w-0 truncate">{tx.merchant || merchant.name}</span>
           <BleBadge />
         </p>
-        <p className="mt-3 text-[40px] leading-none font-bold tracking-tight">
+        <p className="display mt-3 text-[44px] leading-none font-bold">
           <Money value={tx.amount} />
         </p>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2.5 text-sm text-muted">
           Картой {tx.card_name} •• {tx.card_last4}
         </p>
       </div>
 
       <Surface className="mt-7 p-5">
         <p className="text-sm font-medium text-muted">Вы получите</p>
-        <p className="mt-1 text-[32px] leading-none font-bold tracking-tight text-success">
+        <p className="display mt-1.5 text-[32px] leading-none font-bold text-success">
           <Money value={tx.reward} sign="+" forceDecimals />
         </p>
         {units ? <p className="mt-1 text-sm text-muted">≈ {units}</p> : null}
@@ -94,7 +95,7 @@ export function BleSuccess({
 
       <section aria-labelledby="ble-receipt-title" className="mt-3">
         <Surface className="px-5 pt-4 pb-1">
-          <h2 id="ble-receipt-title" className="text-sm font-semibold tracking-wide text-muted uppercase">
+          <h2 id="ble-receipt-title" className="text-[13px] font-semibold tracking-[0.04em] text-muted uppercase">
             Чек
           </h2>
           <dl className="mt-1 divide-y divide-line text-sm">

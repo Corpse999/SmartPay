@@ -5,73 +5,77 @@
 
 /* ---------- Design tokens ---------- */
 :root {
-  --bg: #f3f4f7;
+  --bg: #f2f3f6;
   --surface: #ffffff;
-  --surface-2: #eef0f4;
-  --surface-3: #e3e6ec;
-  --fg: #0d1220;
-  --muted: #555d6e;
-  --line: rgba(13, 18, 32, 0.09);
-  --line-strong: rgba(13, 18, 32, 0.16);
+  --surface-2: #f0f1f4;
+  --surface-3: #e4e6eb;
+  --fg: #0c0e13;
+  --muted: #5d6370;
+  --line: rgba(12, 14, 19, 0.08);
+  --line-strong: rgba(12, 14, 19, 0.15);
 
-  --primary: #4f46e5;
-  --primary-hover: #4338ca;
+  --primary: #2a5bf0;
+  --primary-hover: #1f4bd8;
   --primary-fg: #ffffff;
-  --accent: #4338ca;
-  --accent-soft: rgba(79, 70, 229, 0.1);
+  --accent: #2350d8;
+  --accent-soft: rgba(42, 91, 240, 0.1);
 
-  --success: #047857;
-  --success-soft: rgba(4, 120, 87, 0.1);
-  --warning: #9a4a05;
-  --warning-soft: rgba(217, 119, 6, 0.13);
-  --danger: #c8261b;
-  --danger-soft: rgba(200, 38, 27, 0.09);
+  --success: #0a7f40;
+  --success-soft: rgba(16, 160, 80, 0.11);
+  --warning: #9a4b00;
+  --warning-soft: rgba(245, 158, 11, 0.15);
+  --danger: #d1242f;
+  --danger-soft: rgba(209, 36, 47, 0.09);
 
-  --hero-from: #1c1f2e;
-  --hero-to: #2d2a5e;
+  --hero-from: #11141b;
+  --hero-to: #1e2638;
   --hero-fg: #ffffff;
 
-  --shadow-soft: 0 1px 2px rgba(13, 18, 32, 0.04), 0 8px 24px -12px rgba(13, 18, 32, 0.12);
-  --shadow-card: 0 18px 36px -18px rgba(13, 18, 32, 0.45), 0 4px 10px -6px rgba(13, 18, 32, 0.25);
-  --shadow-bar: 0 -8px 32px -16px rgba(13, 18, 32, 0.18);
-  --skeleton: #e6e8ee;
-  --skeleton-hi: #f2f3f7;
+  --shadow-soft: 0 1px 2px rgba(12, 14, 19, 0.04), 0 6px 20px -10px rgba(12, 14, 19, 0.1);
+  --shadow-card: 0 18px 36px -18px rgba(12, 14, 19, 0.4), 0 4px 10px -6px rgba(12, 14, 19, 0.2);
+  --shadow-bar: 0 -10px 30px -18px rgba(12, 14, 19, 0.16);
+  --shadow-bank-card: 0 1px 1px rgba(12, 14, 19, 0.1), 0 8px 16px -8px rgba(12, 14, 19, 0.32),
+    0 26px 44px -22px rgba(12, 14, 19, 0.5);
+  --skeleton: #e7e9ee;
+  --skeleton-hi: #f3f4f7;
 
   color-scheme: light;
 }
 
 .dark {
-  --bg: #0a0b0f;
-  --surface: #15171e;
-  --surface-2: #1d2029;
-  --surface-3: #282c37;
-  --fg: #f2f4f8;
-  --muted: #a3aaba;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
+  --bg: #08090b;
+  --surface: #131418;
+  --surface-2: #1b1d22;
+  --surface-3: #272a31;
+  --fg: #f3f4f6;
+  --muted: #9aa0ab;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.14);
 
-  --primary: #5b52f0;
-  --primary-hover: #6a62f5;
+  --primary: #3d6dff;
+  --primary-hover: #5580ff;
   --primary-fg: #ffffff;
-  --accent: #a5a0ff;
-  --accent-soft: rgba(139, 133, 255, 0.14);
+  --accent: #8ea9ff;
+  --accent-soft: rgba(77, 115, 255, 0.16);
 
-  --success: #4ade9b;
-  --success-soft: rgba(74, 222, 155, 0.12);
-  --warning: #fbbf4b;
-  --warning-soft: rgba(251, 191, 75, 0.12);
-  --danger: #ff7b72;
-  --danger-soft: rgba(255, 123, 114, 0.12);
+  --success: #3ccb80;
+  --success-soft: rgba(60, 203, 128, 0.13);
+  --warning: #f2b13d;
+  --warning-soft: rgba(242, 177, 61, 0.13);
+  --danger: #ff6b63;
+  --danger-soft: rgba(255, 107, 99, 0.13);
 
-  --hero-from: #1b1d2b;
-  --hero-to: #2b2662;
+  --hero-from: #15181f;
+  --hero-to: #1d2433;
   --hero-fg: #ffffff;
 
   --shadow-soft: 0 1px 0 rgba(255, 255, 255, 0.03) inset, 0 8px 24px -12px rgba(0, 0, 0, 0.6);
   --shadow-card: 0 18px 40px -18px rgba(0, 0, 0, 0.85), 0 4px 10px -6px rgba(0, 0, 0, 0.5);
-  --shadow-bar: 0 -8px 32px -16px rgba(0, 0, 0, 0.8);
-  --skeleton: #1e2129;
-  --skeleton-hi: #272b35;
+  --shadow-bar: 0 -10px 30px -18px rgba(0, 0, 0, 0.8);
+  --shadow-bank-card: 0 1px 1px rgba(0, 0, 0, 0.4), 0 10px 18px -8px rgba(0, 0, 0, 0.6),
+    0 28px 48px -22px rgba(0, 0, 0, 0.85);
+  --skeleton: #1c1e23;
+  --skeleton-hi: #26292f;
 
   color-scheme: dark;
 }
@@ -101,11 +105,16 @@
   --shadow-card: var(--shadow-card);
   --shadow-bar: var(--shadow-bar);
 
-  --radius-surface: 24px;
-  --radius-card: 20px;
+  /* Surfaces (sheets, lists) and the real-card corner radius at ~360px width (ISO 7810: 3.18 mm on 85.6 mm). */
+  --radius-surface: 20px;
+  --radius-card: 14px;
 
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable", "Segoe UI", Roboto,
-    "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  /* Manrope is self-hosted by next/font (see app/layout.tsx), which defines --font-manrope on <html>. */
+  --font-sans: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial,
+    "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  --font-display: var(--font-manrope), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue",
+    Arial, "Noto Sans", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, "Roboto Mono", monospace;
 }
 
 /* ---------- Base ---------- */
@@ -119,7 +128,6 @@ body {
   background: var(--bg);
   color: var(--fg);
   font-family: var(--font-sans);
-  font-feature-settings: "cv11", "ss01";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   min-height: 100dvh;
@@ -135,6 +143,12 @@ body {
   font-feature-settings: "tnum";
 }
 
+/* Large headings and amounts. */
+.display {
+  font-family: var(--font-display);
+  letter-spacing: -0.025em;
+}
+
 /* Horizontal scroller without visible scrollbar */
 .no-scrollbar {
   scrollbar-width: none;
@@ -143,38 +157,156 @@ body {
   display: none;
 }
 
-/* ---------- Bank card gradients ---------- */
-.card-graphite {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.14), transparent 55%),
-    linear-gradient(135deg, #4a505e 0%, #23262e 55%, #121317 100%);
-}
-.card-ocean {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
-    linear-gradient(135deg, #22a6e6 0%, #1f5fbf 50%, #172a6e 100%);
-}
-.card-violet {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.2), transparent 55%),
-    linear-gradient(135deg, #9b6dff 0%, #6a3fe0 50%, #3b1c8c 100%);
-}
-.card-emerald {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.2), transparent 55%),
-    linear-gradient(135deg, #19b989 0%, #0b8063 50%, #064336 100%);
-}
-.card-sunset {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
-    linear-gradient(135deg, #fb9a4b 0%, #ec5a3c 50%, #b3164a 100%);
-}
+/* ---------- Bank cards ----------
+ * `.card-<color>` is the printed / metal base (also used for swatches and avatars);
+ * `.bank-card` adds the physical material: ISO shape, guilloche print, grain, sheen, edge and depth.
+ * Per color: --card-ink (print colour), --card-ink-muted, --card-emboss-hi / -lo (embossed PAN relief),
+ * --card-guilloche (opacity of the security print).
+ */
+.card-graphite,
+.card-ocean,
+.card-violet,
+.card-emerald,
+.card-sunset,
 .card-rose {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.22), transparent 55%),
-    linear-gradient(135deg, #f27cbd 0%, #d6408e 50%, #8c1752 100%);
-}
-.card-gold {
-  background: radial-gradient(120% 90% at 100% 0%, rgba(255, 255, 255, 0.3), transparent 55%),
-    linear-gradient(135deg, #d9ae4f 0%, #a87a1f 50%, #6b4a0c 100%);
+  --card-ink: #ffffff;
+  --card-ink-muted: rgba(255, 255, 255, 0.72);
+  --card-emboss-hi: rgba(255, 255, 255, 0.28);
+  --card-emboss-lo: rgba(0, 0, 0, 0.45);
+  --card-guilloche: 0.09;
+  color: var(--card-ink);
 }
 
-.card-sheen {
-  background: linear-gradient(115deg, transparent 35%, rgba(255, 255, 255, 0.1) 45%, transparent 55%);
+/* Brushed dark metal */
+.card-graphite {
+  --card-ink: #eceef2;
+  --card-ink-muted: rgba(236, 238, 242, 0.66);
+  --card-guilloche: 0.05;
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 1px, transparent 1px 3px),
+    radial-gradient(140% 120% at 0% 0%, rgba(255, 255, 255, 0.16), transparent 50%),
+    linear-gradient(140deg, #4a4d55 0%, #2a2c31 38%, #17181b 70%, #0d0e10 100%);
+}
+.card-ocean {
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(120, 200, 255, 0.35), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(3, 15, 60, 0.55), transparent 60%),
+    linear-gradient(135deg, #1f73e0 0%, #1550b8 45%, #0b2c78 100%);
+}
+.card-violet {
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(196, 170, 255, 0.38), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(20, 6, 60, 0.55), transparent 60%),
+    linear-gradient(135deg, #6b46e6 0%, #4b2bbd 48%, #24125f 100%);
+}
+.card-emerald {
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(140, 255, 210, 0.28), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(0, 25, 18, 0.6), transparent 60%),
+    linear-gradient(135deg, #12996f 0%, #0b6f52 48%, #053528 100%);
+}
+.card-sunset {
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(255, 214, 140, 0.45), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(80, 6, 40, 0.5), transparent 60%),
+    linear-gradient(135deg, #f27a3a 0%, #d9433f 48%, #8a1745 100%);
+}
+.card-rose {
+  background:
+    radial-gradient(110% 90% at 100% 0%, rgba(255, 210, 230, 0.45), transparent 55%),
+    radial-gradient(90% 80% at 0% 100%, rgba(70, 6, 40, 0.5), transparent 60%),
+    linear-gradient(135deg, #ea6fa6 0%, #c43c7c 48%, #6e1442 100%);
+}
+/* Brushed gold metal with dark print */
+.card-gold {
+  --card-ink: #3a2906;
+  --card-ink-muted: rgba(58, 41, 6, 0.7);
+  --card-emboss-hi: rgba(255, 246, 214, 0.75);
+  --card-emboss-lo: rgba(90, 60, 10, 0.35);
+  --card-guilloche: 0.16;
+  color: var(--card-ink);
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0 1px, rgba(120, 80, 10, 0.03) 1px 2px, transparent 2px 4px),
+    linear-gradient(
+      118deg,
+      #b38a3a 0%,
+      #e8cf8e 22%,
+      #c9a04c 42%,
+      #f1dc9f 60%,
+      #c19443 80%,
+      #9c7228 100%
+    );
+}
+
+.bank-card {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  aspect-ratio: 1.586;
+  border-radius: 3.72% / 5.89%;
+  container-type: inline-size;
+  box-shadow: var(--shadow-bank-card);
+}
+/* Security print: guilloche rosette + fine waves */
+.bank-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: var(--card-guilloche, 0.09);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 252' preserveAspectRatio='none'%3E%3Cg fill='none' stroke='white' stroke-width='.55'%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(0 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(9 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(18 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(27 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(36 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(45 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(54 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(63 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(72 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(81 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(90 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(99 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(108 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(117 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(126 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(135 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(144 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(153 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(162 330 250)'/%3E%3Cellipse cx='330' cy='250' rx='190' ry='64' transform='rotate(171 330 250)'/%3E%3C/g%3E%3Cg fill='none' stroke='white' stroke-width='.4' opacity='.7'%3E%3Cpath d='M-10 14 C90 -12 170 40 260 14 S420 -12 420 14'/%3E%3Cpath d='M-10 23 C90 -3 170 49 260 23 S420 -3 420 23'/%3E%3Cpath d='M-10 32 C90 6 170 58 260 32 S420 6 420 32'/%3E%3Cpath d='M-10 41 C90 15 170 67 260 41 S420 15 420 41'/%3E%3Cpath d='M-10 50 C90 24 170 76 260 50 S420 24 420 50'/%3E%3Cpath d='M-10 59 C90 33 170 85 260 59 S420 33 420 59'/%3E%3Cpath d='M-10 68 C90 42 170 94 260 68 S420 42 420 68'/%3E%3Cpath d='M-10 77 C90 51 170 103 260 77 S420 51 420 77'/%3E%3Cpath d='M-10 86 C90 60 170 112 260 86 S420 60 420 86'/%3E%3Cpath d='M-10 95 C90 69 170 121 260 95 S420 69 420 95'/%3E%3Cpath d='M-10 104 C90 78 170 130 260 104 S420 78 420 104'/%3E%3Cpath d='M-10 113 C90 87 170 139 260 113 S420 87 420 113'/%3E%3C/g%3E%3C/svg%3E") center / 100% 100% no-repeat;
+}
+/* Grain, light sheen and the thin bevelled edge — above the print, like the card's laminate */
+.bank-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  border-radius: inherit;
+  background:
+    linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, 0.12) 44%, rgba(255, 255, 255, 0.02) 54%, transparent 62%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:
+    100% 100%,
+    160px 160px;
+  mix-blend-mode: overlay;
+  opacity: 0.55;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+}
+.bank-card-inactive {
+  /* Opaque on purpose: in the wallet stack a translucent card would show the card beneath it. */
+  filter: grayscale(0.95) brightness(0.72) contrast(0.9);
+}
+
+/* Embossed / raised print (PAN) */
+.card-emboss {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    0 -1px 0 var(--card-emboss-hi),
+    0 1px 1px var(--card-emboss-lo);
+}
+
+/* EMV chip: gold contact plate */
+.emv-chip {
+  background:
+    radial-gradient(120% 90% at 30% 20%, rgba(255, 255, 255, 0.55), transparent 55%),
+    linear-gradient(135deg, #f4dc9b 0%, #d6b061 40%, #b78d3f 70%, #e8cb84 100%);
+  box-shadow:
+    inset 0 0 0 0.5px rgba(110, 76, 20, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.55),
+    0 1px 1px rgba(0, 0, 0, 0.25);
+}
+
+/* ---------- Wallet stack (/cards) ---------- */
+.wallet-stack > li + li {
+  /* Each next card overlaps the previous one, leaving its top strip (~15% of width) visible. */
+  margin-top: -47%;
 }
 
 /* ---------- Motion ---------- */

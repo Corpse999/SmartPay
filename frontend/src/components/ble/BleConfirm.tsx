@@ -2,10 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { CardThumb } from "@/components/BankCard";
 import { BestCard, NoCards, OptionRow } from "@/components/CardOptions";
+import { CategoryGlyph } from "@/components/CategoryIcon";
 import { DetailRow, EXPIRY_WARNING_MS, merchantAddress, MerchantAvatar, remainingMs } from "@/components/ble/common";
 import { AlertIcon, BluetoothIcon, ChevronDownIcon, ChevronLeftIcon } from "@/components/icons";
-import { BleBadge, btn, FormError, Money, Spinner, Surface } from "@/components/ui";
+import { BleBadge, btn, FormError, iconBtn, Money, Spinner, Surface } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { getCategory } from "@/lib/categories";
 import { formatCountdown, formatDateTime, formatMoney } from "@/lib/format";
@@ -93,30 +95,31 @@ export function BleConfirm({
 
   return (
     <div className="animate-fade-up">
-      <header className="flex items-center gap-2 pt-2 pb-4">
+      <header className="grid grid-cols-[44px_1fr_auto] items-center gap-2 pt-1 pb-3">
         <button
           type="button"
           onClick={onBack}
           disabled={paying}
           aria-label="Назад к поиску терминала"
-          className="-ml-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg transition-colors hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-40"
+          className={iconBtn}
         >
-          <ChevronLeftIcon />
+          <ChevronLeftIcon size={22} />
         </button>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="min-w-0 flex-1 truncate text-[22px] leading-tight font-bold tracking-tight outline-none"
+          className="min-w-0 truncate text-center text-[17px] leading-tight font-semibold outline-none"
         >
           Оплата
         </h1>
+        <BleBadge showLabel className="min-h-7 rounded-full px-2.5 text-[12px]" />
       </header>
 
       <InvoiceSheet invoice={invoice} left={left} />
 
       {/* Card */}
-      <section className="mt-6" aria-labelledby="ble-card-title">
-        <h2 id="ble-card-title" className="mb-3 text-lg font-semibold tracking-tight">
+      <section className="mt-8" aria-labelledby="ble-card-title">
+        <h2 id="ble-card-title" className="display mb-3 text-[20px] leading-tight font-bold">
           Карта для оплаты
         </h2>
         {noCards ? (
@@ -136,16 +139,16 @@ export function BleConfirm({
               }}
             />
             {others.length > 0 ? (
-              <div className="mt-3">
+              <div className="mt-2">
                 <button
                   type="button"
                   onClick={() => setOthersOpen((v) => !v)}
                   aria-expanded={othersOpen}
                   aria-controls="ble-other-cards"
-                  className="flex min-h-11 w-full items-center justify-between gap-2 rounded-2xl px-1 text-sm font-semibold text-accent"
+                  className="flex min-h-12 w-full items-center justify-between gap-2 rounded-2xl px-1 text-[15px] font-semibold text-accent"
                 >
                   <span>
-                    Другие карты <span className="text-muted">· {others.length}</span>
+                    Другие карты <span className="font-medium text-muted">· {others.length}</span>
                   </span>
                   <ChevronDownIcon size={20} className={`transition-transform ${othersOpen ? "rotate-180" : ""}`} />
                 </button>
@@ -175,8 +178,11 @@ export function BleConfirm({
         )}
       </section>
 
-      {/* Pay */}
-      <div className="sticky z-30 mt-6" style={{ bottom: "calc(env(safe-area-inset-bottom) + 84px)" }}>
+      {/* Pay: sticky panel above the tab bar */}
+      <div
+        className="sticky z-30 -mx-4 mt-4 bg-gradient-to-t from-bg from-75% to-transparent px-4 pt-6 pb-3"
+        style={{ bottom: "calc(env(safe-area-inset-bottom) + 78px)" }}
+      >
         {expired ? (
           <div role="alert" className="mb-3 rounded-2xl bg-warning-soft px-4 py-3 text-sm text-warning shadow-soft">
             <p className="font-semibold">Счёт истёк</p>
@@ -191,9 +197,21 @@ export function BleConfirm({
         ) : null}
         {isOverride && missed > 0 && !hidePayButton ? (
           <div className="mb-2 rounded-2xl bg-surface shadow-soft">
-            <p className="rounded-2xl bg-warning-soft px-4 py-2 text-sm font-medium text-warning" role="status">
+            <p className="rounded-2xl bg-warning-soft px-4 py-2.5 text-sm font-medium text-warning" role="status">
               Вы получите на <Money value={missed} forceDecimals /> меньше, чем с картой «{best?.card.name}»
             </p>
+          </div>
+        ) : null}
+        {selected && !paying && !hidePayButton ? (
+          <div className="mb-2 flex items-center gap-3 rounded-2xl bg-surface px-3 py-2.5 shadow-soft ring-1 ring-line">
+            <CardThumb color={selected.card.color} payment_system={selected.card.payment_system} />
+            <p className="min-w-0 flex-1 truncate text-[14px]">
+              <span className="font-semibold">Картой {selected.card.name}</span>{" "}
+              <span className="text-muted">•• {selected.card.last4}</span>
+            </p>
+            <span className="shrink-0 text-[14px] font-semibold text-success">
+              <Money value={selected.reward} sign="+" forceDecimals />
+            </span>
           </div>
         ) : null}
         {hidePayButton || noCards ? null : (
@@ -202,7 +220,7 @@ export function BleConfirm({
             onClick={onPay}
             disabled={!selected || paying}
             aria-busy={paying}
-            className={`${btn.primary} min-h-14 w-full text-base shadow-card`}
+            className={`${btn.primary} min-h-14 w-full text-[17px]`}
           >
             {paying ? (
               <>
@@ -217,62 +235,55 @@ export function BleConfirm({
             )}
           </button>
         )}
-        {selected && !paying && !hidePayButton ? (
-          <p className="mt-2 truncate text-center text-[13px] text-muted">
-            Картой {selected.card.name} •• {selected.card.last4}
-          </p>
-        ) : null}
       </div>
     </div>
   );
 }
 
-/** Merchant card + amount + bill details, styled like a bank payment sheet. */
+/** Merchant block, amount hero and bill details, styled like a bank payment confirmation. */
 function InvoiceSheet({ invoice, left }: { invoice: NearbyInvoice; left: number | null }) {
   const { merchant } = invoice;
   const cat = getCategory(invoice.category);
   const address = merchantAddress(merchant);
   const createdAt = formatDateTime(invoice.created_at);
   return (
-    <Surface className="overflow-hidden">
-      <div className="p-5">
-        <div className="flex items-center gap-4">
-          <MerchantAvatar name={merchant.name} />
-          <div className="min-w-0 flex-1">
-            <p className="text-lg leading-snug font-semibold break-words">{merchant.name}</p>
-            <p className="truncate text-[13px] text-muted">{merchant.legal_name}</p>
-            <p className="num truncate text-[13px] text-muted">ИНН {merchant.inn}</p>
-          </div>
-        </div>
-
-        <div className="mt-5 text-center">
-          <p className="text-sm font-medium text-muted">К оплате</p>
-          <p className="mt-1 text-[44px] leading-tight font-bold tracking-tight">
-            <Money value={invoice.amount} />
-          </p>
-          <Countdown left={left} />
-        </div>
-
-        <div className="mt-4 flex flex-wrap justify-center gap-2">
-          <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-surface-2 px-3 text-[13px] font-medium">
-            <span aria-hidden="true">{cat.icon}</span>
+    <>
+      <div className="flex flex-col items-center pt-2 text-center">
+        <MerchantAvatar name={merchant.name} size="lg" />
+        <p className="mt-3 max-w-full text-[19px] leading-snug font-semibold break-words">{merchant.name}</p>
+        <p className="mt-0.5 max-w-full truncate text-[13px] text-muted">{merchant.legal_name}</p>
+        <div className="mt-3 flex flex-wrap justify-center gap-1.5">
+          <span className="inline-flex min-h-7 items-center gap-1.5 rounded-full bg-surface px-2.5 text-[12px] font-semibold shadow-soft ring-1 ring-line">
+            <CategoryGlyph id={cat.id} size={14} className="text-accent" />
             {cat.name}
           </span>
-          <span className="num inline-flex min-h-8 items-center rounded-full bg-surface-2 px-3 text-[13px] font-medium text-muted">
+          <span className="num inline-flex min-h-7 items-center rounded-full bg-surface px-2.5 text-[12px] font-semibold text-muted shadow-soft ring-1 ring-line">
             MCC {merchant.mcc}
           </span>
-          <BleBadge showLabel className="min-h-8 rounded-full px-3 text-[12px]" />
         </div>
+
+        <p className="mt-7 text-[14px] font-medium text-muted">К оплате</p>
+        <p className="display mt-1 text-[48px] leading-none font-bold">
+          <Money value={invoice.amount} />
+        </p>
+        <Countdown left={left} />
       </div>
 
-      <dl className="divide-y divide-line border-t border-line bg-surface-2/50 px-5 text-sm">
-        {invoice.purpose ? <DetailRow label="Назначение" value={invoice.purpose} /> : null}
-        <DetailRow label="Заказ" value={`№ ${invoice.order_number}`} mono />
-        <DetailRow label="Терминал" value={`№ ${merchant.terminal_id}`} mono />
-        {address ? <DetailRow label="Адрес" value={address} /> : null}
-        {createdAt ? <DetailRow label="Выставлен" value={createdAt} /> : null}
-      </dl>
-    </Surface>
+      <Surface className="mt-6 overflow-hidden">
+        <dl className="divide-y divide-line px-4 text-[14px]">
+          {invoice.purpose ? <DetailRow label="Назначение" value={invoice.purpose} /> : null}
+          <DetailRow label="ИНН" value={merchant.inn} mono />
+          <DetailRow label="Заказ" value={`№ ${invoice.order_number}`} mono />
+          <DetailRow label="Терминал" value={`№ ${merchant.terminal_id}`} mono />
+          {address ? <DetailRow label="Адрес" value={address} /> : null}
+          {createdAt ? <DetailRow label="Выставлен" value={createdAt} /> : null}
+        </dl>
+        <p className="flex items-center gap-2 border-t border-line bg-surface-2/60 px-4 py-2.5 text-[12px] text-muted">
+          <BluetoothIcon size={15} className="shrink-0 text-accent" />
+          Счёт получен от терминала рядом по Bluetooth
+        </p>
+      </Surface>
+    </>
   );
 }
 
@@ -280,7 +291,7 @@ function Countdown({ left }: { left: number | null }) {
   if (left === null) return null;
   if (left <= 0) {
     return (
-      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1 text-[13px] font-semibold text-danger">
+      <p className="mt-3 inline-flex items-center gap-1.5 rounded-full bg-danger-soft px-3 py-1 text-[13px] font-semibold text-danger">
         <AlertIcon size={15} />
         Счёт истёк
       </p>
@@ -291,8 +302,8 @@ function Countdown({ left }: { left: number | null }) {
     // role="timer" is not announced on every tick (implicit aria-live="off").
     <p
       role="timer"
-      className={`mt-2 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${
-        urgent ? "bg-warning-soft text-warning" : "bg-surface-2 text-muted"
+      className={`mt-3 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[13px] font-medium ${
+        urgent ? "bg-warning-soft text-warning" : "bg-surface text-muted shadow-soft ring-1 ring-line"
       }`}
     >
       Счёт действителен ещё <span className="num font-semibold">{formatCountdown(left)}</span>

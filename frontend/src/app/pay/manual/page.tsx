@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { BestCard, NoCards, OptionRow } from "@/components/CardOptions";
-import { CheckIcon, PlusIcon, SearchIcon, SparkleIcon } from "@/components/icons";
+import { CategoryGlyph, CategoryIcon } from "@/components/CategoryIcon";
+import { CardsIcon, CheckIcon, PlusIcon, SearchIcon, SparkleIcon } from "@/components/icons";
 import {
   btn,
   EmptyState,
@@ -154,7 +155,7 @@ export default function ManualPayPage() {
 
       {cards.data && noActiveCards ? (
         <EmptyState
-          icon="💳"
+          icon={<CardsIcon size={26} />}
           title="Нет активных карт"
           text="Добавьте карту или включите существующую, чтобы получать рекомендации."
           action={
@@ -179,7 +180,7 @@ export default function ManualPayPage() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Поиск магазина или категории"
-            className="h-12 w-full rounded-2xl bg-surface pr-4 pl-11 text-[16px] ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-primary"
+            className="h-[52px] w-full rounded-[14px] bg-surface pr-4 pl-11 text-[16px] shadow-soft ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-primary"
             autoComplete="off"
           />
         </label>
@@ -215,13 +216,13 @@ export default function ManualPayPage() {
                     type="button"
                     aria-pressed={active}
                     onClick={() => pickMerchant(m)}
-                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-sm font-medium ring-1 transition-colors ${
+                    className={`inline-flex min-h-11 items-center gap-1.5 rounded-full pr-3.5 pl-3 text-[14px] font-semibold ring-1 transition-colors ${
                       active
                         ? "bg-primary text-primary-fg ring-primary"
                         : "bg-surface text-fg ring-line hover:bg-surface-2"
                     }`}
                   >
-                    <span aria-hidden="true">{cat.icon}</span>
+                    <CategoryGlyph id={cat.id} size={16} className={active ? "" : "text-muted"} />
                     {m.name}
                   </button>
                 );
@@ -262,13 +263,11 @@ export default function ManualPayPage() {
                     role="radio"
                     aria-checked={active}
                     onClick={() => pickCategory(c.id)}
-                    className={`flex min-h-[76px] flex-col items-center justify-center gap-1 rounded-2xl px-1 py-2 text-center text-[12px] leading-tight font-medium ring-1 transition-colors ${
-                      active ? "bg-accent-soft text-accent ring-2 ring-primary" : "bg-surface ring-line hover:bg-surface-2"
+                    className={`flex min-h-[84px] flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-2 text-center text-[12px] leading-tight font-semibold transition-colors ${
+                      active ? "bg-accent-soft text-accent ring-2 ring-primary" : "bg-surface ring-1 ring-line hover:bg-surface-2"
                     }`}
                   >
-                    <span className="text-xl" aria-hidden="true">
-                      {c.icon}
-                    </span>
+                    <CategoryIcon id={c.id} size="sm" />
                     {c.name}
                   </button>
                 );
@@ -282,7 +281,7 @@ export default function ManualPayPage() {
                   onChange={(e) => setCustomMerchant(e.target.value)}
                   maxLength={60}
                   placeholder={getCategory(target.category).name}
-                  className="h-12 w-full rounded-2xl bg-surface px-4 text-[16px] ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-primary"
+                  className="h-[52px] w-full rounded-[14px] bg-surface px-4 text-[16px] ring-1 ring-line outline-none placeholder:text-muted focus:ring-2 focus:ring-primary"
                 />
               </label>
             ) : null}
@@ -293,8 +292,15 @@ export default function ManualPayPage() {
       {/* 2. Amount */}
       <Section title="Сумма" className="mt-6">
         <Surface className="px-5 py-4">
-          <label htmlFor="amount" className="text-sm font-medium text-muted">
-            {category ? `${getCategory(category).icon} ${getCategory(category).name}` : "Сумма покупки"}
+          <label htmlFor="amount" className="inline-flex items-center gap-1.5 text-[14px] font-medium text-muted">
+            {category ? (
+              <>
+                <CategoryGlyph id={category} size={16} className="text-accent" />
+                {getCategory(category).name}
+              </>
+            ) : (
+              "Сумма покупки"
+            )}
           </label>
           <div className="mt-1 flex items-baseline gap-2">
             <input
@@ -311,22 +317,22 @@ export default function ManualPayPage() {
               }}
               aria-invalid={amountTooBig}
               aria-describedby="amount-hint"
-              className="num w-full min-w-0 bg-transparent text-[40px] leading-tight font-bold tracking-tight outline-none placeholder:text-muted/50"
+              className="num display w-full min-w-0 bg-transparent text-[44px] leading-tight font-bold outline-none placeholder:text-muted/40"
             />
-            <span className="text-[32px] font-bold text-muted" aria-hidden="true">
+            <span className="display text-[34px] font-bold text-muted/70" aria-hidden="true">
               ₽
             </span>
           </div>
           <p id="amount-hint" className={`mt-1 text-sm ${amountTooBig ? "text-danger" : "text-muted"}`}>
             {amountTooBig ? `Максимум ${formatMoney(MAX_AMOUNT)}` : "Копейки — через запятую"}
           </p>
-          <div className="mt-3 flex flex-wrap gap-2">
+          <div className="mt-3 grid grid-cols-4 gap-2">
             {QUICK_AMOUNTS.map((v) => (
               <button
                 key={v}
                 type="button"
                 onClick={() => setAmountText(String(v))}
-                className="num min-h-11 rounded-full bg-surface-2 px-4 text-sm font-semibold transition-colors hover:bg-surface-3"
+                className="num min-h-11 rounded-full bg-surface-2 px-1 text-[14px] font-semibold whitespace-nowrap transition-colors hover:bg-surface-3"
               >
                 {formatMoney(v)}
               </button>
@@ -383,8 +389,8 @@ export default function ManualPayPage() {
       {/* 4. Pay */}
       {selected && category && amountValid ? (
         <div
-          className="sticky z-30 mt-6"
-          style={{ bottom: "calc(env(safe-area-inset-bottom) + 84px)" }}
+          className="sticky z-30 -mx-4 mt-4 bg-gradient-to-t from-bg from-70% to-transparent px-4 pt-5 pb-3"
+          style={{ bottom: "calc(env(safe-area-inset-bottom) + 78px)" }}
         >
           {payError ? (
             <div className="mb-3">
@@ -397,7 +403,7 @@ export default function ManualPayPage() {
           ) : null}
           {isOverride && best ? (
             <div className="mb-2 rounded-2xl bg-surface shadow-soft">
-              <p className="rounded-2xl bg-warning-soft px-4 py-2 text-sm font-medium text-warning">
+              <p className="rounded-2xl bg-warning-soft px-4 py-2.5 text-sm font-medium text-warning">
                 Вы выбрали не лучшую карту: на <Money value={best.reward - selected.reward} forceDecimals /> меньше
               </p>
             </div>
@@ -407,7 +413,7 @@ export default function ManualPayPage() {
             onClick={onPay}
             disabled={paying || recPending || recStale}
             aria-busy={paying}
-            className={`${btn.primary} min-h-14 w-full text-base shadow-card`}
+            className={`${btn.primary} min-h-14 w-full text-[17px]`}
           >
             {paying ? (
               "Проводим оплату…"
@@ -438,21 +444,22 @@ function PaySuccess({ done, onNew }: { done: Done; onNew: () => void }) {
         <span className="animate-pop flex h-20 w-20 items-center justify-center rounded-full bg-success text-white shadow-card dark:text-[#04140d]">
           <CheckIcon size={40} strokeWidth={2.6} />
         </span>
-        <h1 className="mt-5 text-2xl font-bold tracking-tight">Оплата прошла</h1>
-        <p className="mt-1 text-muted">
-          {cat.icon} {tx.merchant}
+        <h1 className="display mt-5 text-[26px] font-bold">Оплата прошла</h1>
+        <p className="mt-1.5 flex max-w-full items-center gap-2 text-muted">
+          <CategoryIcon id={cat.id} size="xs" />
+          <span className="min-w-0 truncate">{tx.merchant}</span>
         </p>
-        <p className="mt-3 text-[40px] leading-none font-bold tracking-tight">
+        <p className="display mt-3 text-[44px] leading-none font-bold">
           <Money value={tx.amount} />
         </p>
-        <p className="mt-2 text-sm text-muted">
+        <p className="mt-2.5 text-sm text-muted">
           Картой {tx.card_name} •• {tx.card_last4}
         </p>
       </div>
 
       <Surface className="mt-7 p-5">
         <p className="text-sm font-medium text-muted">Вы получите</p>
-        <p className="mt-1 text-[32px] leading-none font-bold tracking-tight text-success">
+        <p className="display mt-1.5 text-[32px] leading-none font-bold text-success">
           <Money value={tx.reward} sign="+" forceDecimals />
         </p>
         {units ? <p className="mt-1 text-sm text-muted">≈ {units}</p> : null}

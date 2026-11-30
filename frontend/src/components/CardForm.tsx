@@ -2,8 +2,10 @@
 
 import { useRouter } from "next/navigation";
 import { useId, useState, type FormEvent, type ReactNode } from "react";
-import { BankCardVisual, CARD_COLORS, CARD_COLOR_LABELS, cardColorClass, PAYMENT_SYSTEM_LABELS } from "./BankCard";
-import { CheckIcon, PlusIcon, TrashIcon } from "./icons";
+import { BankCardVisual, CARD_COLORS, CARD_COLOR_LABELS, cardColorClass, PAYMENT_SYSTEM_LABELS, PaymentMark } from "./BankCard";
+import { PAYMENT_SYSTEM_FONT_CLASS } from "@/lib/brandFonts";
+import { CategoryGlyph } from "./CategoryIcon";
+import { CheckIcon, ChevronDownIcon, PlusIcon, TrashIcon } from "./icons";
 import { btn, FormError, InlineConfirm, SegmentedControl, Surface, Switch } from "./ui";
 import { api } from "@/lib/api";
 import { CATEGORIES, getCategory } from "@/lib/categories";
@@ -135,16 +137,16 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="mb-1.5 block text-sm font-medium text-muted">
+      <label htmlFor={id} className="mb-1.5 block px-1 text-[13px] font-semibold text-muted">
         {label}
       </label>
       {children}
       {error ? (
-        <p id={`${id}-err`} className="mt-1 text-[13px] font-medium text-danger">
+        <p id={`${id}-err`} className="mt-1.5 px-1 text-[13px] font-medium text-danger">
           {error}
         </p>
       ) : hint ? (
-        <p id={`${id}-hint`} className="mt-1 text-[13px] text-muted">
+        <p id={`${id}-hint`} className="mt-1.5 px-1 text-[13px] text-muted">
           {hint}
         </p>
       ) : null}
@@ -153,9 +155,14 @@ function Field({
 }
 
 const inputCls = (invalid?: boolean) =>
-  `h-12 w-full rounded-2xl bg-surface-2 px-4 text-[16px] outline-none ring-1 transition-shadow placeholder:text-muted/70 focus:ring-2 focus:ring-primary ${
-    invalid ? "ring-danger" : "ring-transparent"
+  `h-[52px] w-full rounded-[14px] bg-surface-2 px-4 text-[16px] font-medium outline-none ring-1 transition-[box-shadow,background-color] placeholder:font-normal placeholder:text-muted/70 focus:bg-surface focus:ring-2 focus:ring-primary ${
+    invalid ? "ring-danger" : "ring-line"
   }`;
+
+/** Small uppercase heading of a form group. */
+function GroupTitle({ children }: { children: ReactNode }) {
+  return <h2 className="mb-2 px-1 text-[13px] font-semibold tracking-[0.04em] text-muted uppercase">{children}</h2>;
+}
 
 export function CardForm({ card }: { card?: Card }) {
   const router = useRouter();
@@ -236,8 +243,8 @@ export function CardForm({ card }: { card?: Card }) {
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6">
       {/* Live preview */}
-      <div aria-label="Предпросмотр карты" role="img" className="pt-1">
-        <div className="mx-auto max-w-[340px]">
+      <div aria-label="Предпросмотр карты" role="img" className="pt-1 pb-2">
+        <div className="mx-auto max-w-[360px]">
           <BankCardVisual
             name={f.name}
             bank={f.bank}
@@ -250,238 +257,260 @@ export function CardForm({ card }: { card?: Card }) {
         </div>
       </div>
 
-      <Surface className="space-y-4 p-4">
-        <Field label="Банк" id={id("bank")} error={shown.bank}>
-          <input
-            id={id("bank")}
-            value={f.bank}
-            onChange={(e) => set("bank", e.target.value)}
-            maxLength={40}
-            placeholder="Например, Т-Банк"
-            autoComplete="off"
-            aria-invalid={!!shown.bank}
-            aria-describedby={describedBy("bank")}
-            className={inputCls(!!shown.bank)}
-          />
-        </Field>
-        <Field label="Название карты" id={id("name")} error={shown.name}>
-          <input
-            id={id("name")}
-            value={f.name}
-            onChange={(e) => set("name", e.target.value)}
-            maxLength={40}
-            placeholder="Например, Black"
-            autoComplete="off"
-            aria-invalid={!!shown.name}
-            aria-describedby={describedBy("name")}
-            className={inputCls(!!shown.name)}
-          />
-        </Field>
-        <Field label="Последние 4 цифры" id={id("last4")} error={shown.last4}>
-          <input
-            id={id("last4")}
-            value={f.last4}
-            onChange={(e) => set("last4", e.target.value.replace(/\D/g, "").slice(0, 4))}
-            inputMode="numeric"
-            autoComplete="off"
-            maxLength={4}
-            placeholder="1234"
-            aria-invalid={!!shown.last4}
-            aria-describedby={describedBy("last4")}
-            className={`${inputCls(!!shown.last4)} num tracking-[0.3em]`}
-          />
-        </Field>
-
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-muted">
-            Платёжная система
-          </p>
-          <SegmentedControl<PaymentSystem>
-            label="Платёжная система"
-            value={f.payment_system}
-            onChange={(v) => set("payment_system", v)}
-            options={(Object.keys(PAYMENT_SYSTEM_LABELS) as PaymentSystem[]).map((v) => ({
-              value: v,
-              label: PAYMENT_SYSTEM_LABELS[v],
-            }))}
-          />
-        </div>
-
-        <div>
-          <p className="mb-2 text-sm font-medium text-muted">Цвет</p>
-          <div role="radiogroup" aria-label="Цвет карты" className="flex flex-wrap gap-2.5">
-            {CARD_COLORS.map((c) => {
-              const active = f.color === c;
-              return (
-                <button
-                  key={c}
-                  type="button"
-                  role="radio"
-                  aria-checked={active}
-                  aria-label={CARD_COLOR_LABELS[c]}
-                  title={CARD_COLOR_LABELS[c]}
-                  onClick={() => set("color", c)}
-                  className={`flex h-11 w-11 items-center justify-center rounded-full text-white ring-offset-2 ring-offset-surface transition-transform active:scale-95 ${cardColorClass(
-                    c,
-                  )} ${active ? "ring-2 ring-primary" : ""}`}
-                >
-                  {active ? <CheckIcon size={20} strokeWidth={2.6} /> : null}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      </Surface>
-
-      <Surface className="space-y-4 p-4">
-        <div>
-          <p className="mb-1.5 text-sm font-medium text-muted">Тип вознаграждения</p>
-          <SegmentedControl<RewardType>
-            label="Тип вознаграждения"
-            value={f.reward_type}
-            onChange={(v) => set("reward_type", v)}
-            options={[
-              { value: "cashback", label: "Кэшбэк" },
-              { value: "points", label: "Баллы" },
-              { value: "miles", label: "Мили" },
-            ]}
-          />
-        </div>
-
-        {f.reward_type !== "cashback" ? (
-          <Field
-            label={`Стоимость 1 ${unitLabel}, ₽`}
-            id={id("point_value")}
-            error={shown.point_value}
-            hint="Сколько рублей стоит один балл/миля"
-          >
+      <section aria-label="Карта">
+        <GroupTitle>Карта</GroupTitle>
+        <Surface className="space-y-5 p-4">
+          <Field label="Банк" id={id("bank")} error={shown.bank}>
             <input
-              id={id("point_value")}
-              value={f.point_value}
-              onChange={(e) => set("point_value", sanitizeAmountInput(e.target.value))}
-              inputMode="decimal"
+              id={id("bank")}
+              value={f.bank}
+              onChange={(e) => set("bank", e.target.value)}
+              maxLength={40}
+              placeholder="Например, Т-Банк"
               autoComplete="off"
-              aria-invalid={!!shown.point_value}
-              aria-describedby={describedBy("point_value") ?? `${id("point_value")}-hint`}
-              className={`${inputCls(!!shown.point_value)} num`}
+              aria-invalid={!!shown.bank}
+              aria-describedby={describedBy("bank")}
+              className={inputCls(!!shown.bank)}
             />
           </Field>
-        ) : null}
+          <Field label="Название карты" id={id("name")} error={shown.name}>
+            <input
+              id={id("name")}
+              value={f.name}
+              onChange={(e) => set("name", e.target.value)}
+              maxLength={40}
+              placeholder="Например, Black"
+              autoComplete="off"
+              aria-invalid={!!shown.name}
+              aria-describedby={describedBy("name")}
+              className={inputCls(!!shown.name)}
+            />
+          </Field>
+          <Field label="Последние 4 цифры" id={id("last4")} error={shown.last4}>
+            <input
+              id={id("last4")}
+              value={f.last4}
+              onChange={(e) => set("last4", e.target.value.replace(/\D/g, "").slice(0, 4))}
+              inputMode="numeric"
+              autoComplete="off"
+              maxLength={4}
+              placeholder="1234"
+              aria-invalid={!!shown.last4}
+              aria-describedby={describedBy("last4")}
+              className={`${inputCls(!!shown.last4)} num tracking-[0.3em]`}
+            />
+          </Field>
 
-        <Field label="Базовая ставка, % на все покупки" id={id("base_rate")} error={shown.base_rate}>
-          <input
-            id={id("base_rate")}
-            value={f.base_rate}
-            onChange={(e) => set("base_rate", sanitizeAmountInput(e.target.value))}
-            inputMode="decimal"
-            autoComplete="off"
-            aria-invalid={!!shown.base_rate}
-            aria-describedby={describedBy("base_rate")}
-            className={`${inputCls(!!shown.base_rate)} num`}
-          />
-        </Field>
+          <div>
+            <p className="mb-1.5 px-1 text-[13px] font-semibold text-muted">Платёжная система</p>
+            <SegmentedControl<PaymentSystem>
+              label="Платёжная система"
+              value={f.payment_system}
+              onChange={(v) => set("payment_system", v)}
+              stacked
+              options={(Object.keys(PAYMENT_SYSTEM_LABELS) as PaymentSystem[]).map((v) => ({
+                value: v,
+                label: PAYMENT_SYSTEM_LABELS[v],
+                icon: (
+                  <span aria-hidden="true" className="flex h-5 items-center">
+                    <PaymentMark system={v} className={v === "mastercard" ? "h-5" : "h-3.5"} />
+                  </span>
+                ),
+                labelClassName: PAYMENT_SYSTEM_FONT_CLASS[v],
+              }))}
+            />
+          </div>
 
-        <fieldset>
-          <legend className="mb-2 text-sm font-medium text-muted">Повышенные категории</legend>
-          {f.rates.length === 0 ? (
-            <p className="mb-2 rounded-2xl bg-surface-2 px-4 py-3 text-sm text-muted">
-              Нет повышенных категорий — действует базовая ставка.
-            </p>
-          ) : (
-            <ul className="mb-2 space-y-2">
-              {f.rates.map((r) => {
-                const catErr = shown[`cat-${r.key}`];
-                const rateErr = shown[`rate-${r.key}`];
+          <div>
+            <p className="mb-2 px-1 text-[13px] font-semibold text-muted">Дизайн карты</p>
+            <div role="radiogroup" aria-label="Цвет карты" className="flex flex-wrap gap-2.5 px-1">
+              {CARD_COLORS.map((c) => {
+                const active = f.color === c;
                 return (
-                  <li key={r.key}>
-                    <div className="flex items-center gap-2">
-                      <label className="sr-only" htmlFor={id(`cat-${r.key}`)}>
-                        Категория
-                      </label>
-                      <select
-                        id={id(`cat-${r.key}`)}
-                        value={r.category}
-                        onChange={(e) => updateRate(r.key, { category: e.target.value })}
-                        aria-invalid={!!catErr}
-                        className={`${inputCls(!!catErr)} min-w-0 flex-1 appearance-none pr-2`}
-                      >
-                        {CATEGORIES.filter((c) => c.id === r.category || !usedCategories.has(c.id)).map((c) => (
-                          <option key={c.id} value={c.id}>
-                            {c.icon} {c.name}
-                          </option>
-                        ))}
-                      </select>
-                      <label className="sr-only" htmlFor={id(`rate-${r.key}`)}>
-                        Ставка для категории {getCategory(r.category).name}, %
-                      </label>
-                      <div className="relative w-24 shrink-0">
-                        <input
-                          id={id(`rate-${r.key}`)}
-                          value={r.rate}
-                          onChange={(e) => updateRate(r.key, { rate: sanitizeAmountInput(e.target.value) })}
-                          inputMode="decimal"
-                          autoComplete="off"
-                          aria-invalid={!!rateErr}
-                          className={`${inputCls(!!rateErr)} num pr-8`}
-                        />
-                        <span
-                          className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
-                          aria-hidden="true"
-                        >
-                          %
-                        </span>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => removeRate(r.key)}
-                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger-soft hover:text-danger"
-                        aria-label={`Удалить категорию ${getCategory(r.category).name}`}
-                      >
-                        <TrashIcon size={20} />
-                      </button>
-                    </div>
-                    {catErr || rateErr ? (
-                      <p className="mt-1 text-[13px] font-medium text-danger" role="alert">
-                        {catErr ?? rateErr}
-                      </p>
-                    ) : null}
-                  </li>
+                  <button
+                    key={c}
+                    type="button"
+                    role="radio"
+                    aria-checked={active}
+                    aria-label={CARD_COLOR_LABELS[c]}
+                    title={CARD_COLOR_LABELS[c]}
+                    onClick={() => set("color", c)}
+                    className={`flex h-11 w-11 items-center justify-center rounded-full shadow-[inset_0_0_0_1px_rgba(255,255,255,0.18),0_1px_3px_rgba(0,0,0,0.25)] ring-offset-2 ring-offset-surface transition-transform active:scale-95 ${cardColorClass(
+                      c,
+                    )} ${active ? "ring-2 ring-primary" : ""}`}
+                  >
+                    {active ? <CheckIcon size={20} strokeWidth={2.8} /> : null}
+                  </button>
                 );
               })}
-            </ul>
-          )}
-          <button type="button" onClick={addRate} disabled={!canAddRate} className={`${btn.ghost} -ml-3 disabled:opacity-50`}>
-            <PlusIcon size={18} />
-            Добавить категорию
-          </button>
-        </fieldset>
+            </div>
+          </div>
+        </Surface>
+      </section>
 
-        <Field
-          label="Лимит вознаграждения в месяц, ₽"
-          id={id("monthly_cap")}
-          error={shown.monthly_cap}
-          hint="Оставьте пустым, если лимита нет"
-        >
-          <input
+      <section aria-label="Вознаграждение">
+        <GroupTitle>Вознаграждение</GroupTitle>
+        <Surface className="space-y-5 p-4">
+          <div>
+            <p className="mb-1.5 px-1 text-[13px] font-semibold text-muted">Тип вознаграждения</p>
+            <SegmentedControl<RewardType>
+              label="Тип вознаграждения"
+              value={f.reward_type}
+              onChange={(v) => set("reward_type", v)}
+              options={[
+                { value: "cashback", label: "Кэшбэк" },
+                { value: "points", label: "Баллы" },
+                { value: "miles", label: "Мили" },
+              ]}
+            />
+          </div>
+
+          {f.reward_type !== "cashback" ? (
+            <Field
+              label={`Стоимость 1 ${unitLabel}, ₽`}
+              id={id("point_value")}
+              error={shown.point_value}
+              hint="Сколько рублей стоит один балл/миля"
+            >
+              <input
+                id={id("point_value")}
+                value={f.point_value}
+                onChange={(e) => set("point_value", sanitizeAmountInput(e.target.value))}
+                inputMode="decimal"
+                autoComplete="off"
+                aria-invalid={!!shown.point_value}
+                aria-describedby={describedBy("point_value") ?? `${id("point_value")}-hint`}
+                className={`${inputCls(!!shown.point_value)} num`}
+              />
+            </Field>
+          ) : null}
+
+          <Field label="Базовая ставка, % на все покупки" id={id("base_rate")} error={shown.base_rate}>
+            <input
+              id={id("base_rate")}
+              value={f.base_rate}
+              onChange={(e) => set("base_rate", sanitizeAmountInput(e.target.value))}
+              inputMode="decimal"
+              autoComplete="off"
+              aria-invalid={!!shown.base_rate}
+              aria-describedby={describedBy("base_rate")}
+              className={`${inputCls(!!shown.base_rate)} num`}
+            />
+          </Field>
+
+          <fieldset>
+            <legend className="mb-2 px-1 text-[13px] font-semibold text-muted">Повышенные категории</legend>
+            {f.rates.length === 0 ? (
+              <p className="mb-2 rounded-[14px] bg-surface-2 px-4 py-3 text-sm text-muted">
+                Нет повышенных категорий — действует базовая ставка.
+              </p>
+            ) : (
+              <ul className="mb-2 space-y-2">
+                {f.rates.map((r) => {
+                  const catErr = shown[`cat-${r.key}`];
+                  const rateErr = shown[`rate-${r.key}`];
+                  return (
+                    <li key={r.key}>
+                      <div className="flex items-center gap-2">
+                        <label className="sr-only" htmlFor={id(`cat-${r.key}`)}>
+                          Категория
+                        </label>
+                        <div className="relative min-w-0 flex-1">
+                          <CategoryGlyph
+                            id={r.category}
+                            size={18}
+                            className="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-accent"
+                          />
+                          <select
+                            id={id(`cat-${r.key}`)}
+                            value={r.category}
+                            onChange={(e) => updateRate(r.key, { category: e.target.value })}
+                            aria-invalid={!!catErr}
+                            className={`${inputCls(!!catErr)} appearance-none truncate pr-9 pl-10`}
+                          >
+                            {CATEGORIES.filter((c) => c.id === r.category || !usedCategories.has(c.id)).map((c) => (
+                              <option key={c.id} value={c.id}>
+                                {c.name}
+                              </option>
+                            ))}
+                          </select>
+                          <ChevronDownIcon
+                            size={18}
+                            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+                          />
+                        </div>
+                        <label className="sr-only" htmlFor={id(`rate-${r.key}`)}>
+                          Ставка для категории {getCategory(r.category).name}, %
+                        </label>
+                        <div className="relative w-[88px] shrink-0">
+                          <input
+                            id={id(`rate-${r.key}`)}
+                            value={r.rate}
+                            onChange={(e) => updateRate(r.key, { rate: sanitizeAmountInput(e.target.value) })}
+                            inputMode="decimal"
+                            autoComplete="off"
+                            aria-invalid={!!rateErr}
+                            className={`${inputCls(!!rateErr)} num pr-8`}
+                          />
+                          <span
+                            className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
+                            aria-hidden="true"
+                          >
+                            %
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeRate(r.key)}
+                          className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-muted transition-colors hover:bg-danger-soft hover:text-danger"
+                          aria-label={`Удалить категорию ${getCategory(r.category).name}`}
+                        >
+                          <TrashIcon size={20} />
+                        </button>
+                      </div>
+                      {catErr || rateErr ? (
+                        <p className="mt-1 text-[13px] font-medium text-danger" role="alert">
+                          {catErr ?? rateErr}
+                        </p>
+                      ) : null}
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            <button type="button" onClick={addRate} disabled={!canAddRate} className={`${btn.ghost} -ml-3 disabled:opacity-50`}>
+              <PlusIcon size={18} />
+              Добавить категорию
+            </button>
+          </fieldset>
+
+          <Field
+            label="Лимит вознаграждения в месяц, ₽"
             id={id("monthly_cap")}
-            value={f.monthly_cap}
-            onChange={(e) => set("monthly_cap", sanitizeAmountInput(e.target.value))}
-            inputMode="decimal"
-            autoComplete="off"
-            placeholder="Без лимита"
-            aria-invalid={!!shown.monthly_cap}
-            aria-describedby={describedBy("monthly_cap") ?? `${id("monthly_cap")}-hint`}
-            className={`${inputCls(!!shown.monthly_cap)} num`}
-          />
-        </Field>
+            error={shown.monthly_cap}
+            hint="Оставьте пустым, если лимита нет"
+          >
+            <input
+              id={id("monthly_cap")}
+              value={f.monthly_cap}
+              onChange={(e) => set("monthly_cap", sanitizeAmountInput(e.target.value))}
+              inputMode="decimal"
+              autoComplete="off"
+              placeholder="Без лимита"
+              aria-invalid={!!shown.monthly_cap}
+              aria-describedby={describedBy("monthly_cap") ?? `${id("monthly_cap")}-hint`}
+              className={`${inputCls(!!shown.monthly_cap)} num`}
+            />
+          </Field>
 
-        <Switch
-          checked={f.is_active}
-          onChange={(v) => set("is_active", v)}
-          label="Активна"
-          description="Неактивные карты не участвуют в подборе"
-        />
-      </Surface>
+          <Switch
+            checked={f.is_active}
+            onChange={(v) => set("is_active", v)}
+            label="Активна"
+            description="Неактивные карты не участвуют в подборе"
+          />
+        </Surface>
+      </section>
 
       <FormError error={serverError} />
       {submitted && Object.keys(errors).length > 0 ? (
@@ -513,7 +542,7 @@ export function CardForm({ card }: { card?: Card }) {
             <button
               type="button"
               onClick={() => setConfirmDelete(true)}
-              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-2xl text-[15px] font-semibold text-danger transition-colors hover:bg-danger-soft"
+              className="inline-flex min-h-[52px] w-full items-center justify-center gap-2 rounded-2xl text-[16px] font-semibold text-danger transition-colors hover:bg-danger-soft"
             >
               <TrashIcon size={20} />
               Удалить карту

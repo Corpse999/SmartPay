@@ -2,11 +2,14 @@
 
 import Link from "next/link";
 import { useMemo, useState } from "react";
+import { CategoryIcon } from "@/components/CategoryIcon";
+import { CardsIcon, ReceiptIcon, TargetIcon } from "@/components/icons";
 import { TransactionListSkeleton, TransactionRow } from "@/components/TransactionRow";
 import {
   btn,
   EmptyState,
   ErrorState,
+  IconTile,
   LoadingBlock,
   Money,
   PageHeader,
@@ -98,7 +101,7 @@ export default function HistoryPage() {
               { value: "all", label: "Все" },
               { value: "missed", label: "С потерями" },
             ]}
-            className="w-[210px]"
+            className="w-[228px]"
           />
         }
       >
@@ -112,7 +115,7 @@ export default function HistoryPage() {
           </LoadingBlock>
         ) : txs.data.length === 0 ? (
           <EmptyState
-            icon="🧾"
+            icon={<ReceiptIcon size={26} />}
             title="Платежей пока нет"
             text="Здесь появится история оплат."
             action={
@@ -122,12 +125,16 @@ export default function HistoryPage() {
             }
           />
         ) : groups.length === 0 ? (
-          <EmptyState icon="🎯" title="Все платежи оптимальны" text="Вы ни разу не упустили кэшбэк. Так держать!" />
+          <EmptyState
+            icon={<TargetIcon size={26} />}
+            title="Все платежи оптимальны"
+            text="Вы ни разу не упустили кэшбэк. Так держать!"
+          />
         ) : (
           <div className="space-y-5">
             {groups.map((g) => (
               <section key={g.key} aria-label={now === null ? undefined : formatDayLabel(g.first, new Date(now))}>
-                <h3 className="mb-2 px-1 text-sm font-semibold text-muted first-letter:uppercase">
+                <h3 className="mb-2 px-1 text-[13px] font-semibold tracking-[0.02em] text-muted first-letter:uppercase">
                   {now === null ? " " : formatDayLabel(g.first, new Date(now))}
                 </h3>
                 <Surface className="overflow-hidden">
@@ -151,7 +158,7 @@ function Kpi({ label, value, tone }: { label: string; value: React.ReactNode; to
     <div className="rounded-surface bg-surface p-4 shadow-soft ring-1 ring-line">
       <dt className="text-[13px] font-medium text-muted">{label}</dt>
       <dd
-        className={`mt-1 text-xl font-bold tracking-tight ${
+        className={`display mt-1 truncate text-[22px] leading-tight font-bold ${
           tone === "success" ? "text-success" : tone === "warning" ? "text-warning" : ""
         }`}
       >
@@ -166,12 +173,22 @@ function Breakdowns({ stats, mode }: { stats: Stats; mode: Breakdown }) {
     mode === "category"
       ? stats.by_category.map((r) => {
           const c = getCategory(r.category);
-          return { key: r.category, label: c.name, icon: c.icon, spent: r.spent, reward: r.reward };
+          return {
+            key: r.category,
+            label: c.name,
+            icon: <CategoryIcon id={c.id} size="md" />,
+            spent: r.spent,
+            reward: r.reward,
+          };
         })
       : stats.by_card.map((r, i) => ({
           key: `${r.card_id ?? "deleted"}-${i}`,
           label: r.card_name,
-          icon: "💳",
+          icon: (
+            <IconTile tone="neutral">
+              <CardsIcon size={21} />
+            </IconTile>
+          ),
           spent: r.spent,
           reward: r.reward,
         }));
@@ -193,26 +210,23 @@ function Breakdowns({ stats, mode }: { stats: Stats; mode: Breakdown }) {
           const pct = max > 0 ? Math.max(2, (r.spent / max) * 100) : 0;
           const rate = r.spent > 0 ? (r.reward / r.spent) * 100 : 0;
           return (
-            <li key={r.key}>
-              <div className="flex items-baseline justify-between gap-3 text-sm">
-                <span className="flex min-w-0 items-center gap-2 font-medium">
-                  <span aria-hidden="true">{r.icon}</span>
-                  <span className="truncate">{r.label}</span>
-                </span>
-                <span className="shrink-0 font-semibold">
-                  <Money value={r.spent} />
-                </span>
+            <li key={r.key} className="flex items-center gap-3.5">
+              {r.icon}
+              <div className="min-w-0 flex-1">
+                <div className="flex items-baseline justify-between gap-3 text-[15px]">
+                  <span className="min-w-0 truncate font-semibold">{r.label}</span>
+                  <span className="shrink-0 font-semibold">
+                    <Money value={r.spent} />
+                  </span>
+                </div>
+                <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
+                  <div className="h-full rounded-full bg-primary" style={{ width: `${pct}%` }} />
+                </div>
+                <p className="mt-1.5 text-[12px] text-muted">
+                  Вознаграждение <Money value={r.reward} forceDecimals className="font-semibold text-success" />
+                  {r.spent > 0 ? <span className="num"> · {rate.toFixed(1).replace(".", ",")}% эффективно</span> : null}
+                </p>
               </div>
-              <div className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-surface-2" aria-hidden="true">
-                <div
-                  className="h-full rounded-full bg-gradient-to-r from-primary to-[#9b8cff]"
-                  style={{ width: `${pct}%` }}
-                />
-              </div>
-              <p className="mt-1 text-[12px] text-muted">
-                Вознаграждение <Money value={r.reward} forceDecimals className="font-semibold text-success" />
-                {r.spent > 0 ? <span className="num"> · {rate.toFixed(1).replace(".", ",")}% эффективно</span> : null}
-              </p>
             </li>
           );
         })}

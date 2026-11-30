@@ -1,165 +1,81 @@
-import type { SVGProps } from "react";
+import {
+  Bluetooth,
+  ChartNoAxesColumn,
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  CircleCheck,
+  Compass,
+  CreditCard,
+  House,
+  Info,
+  Keyboard,
+  type LucideIcon,
+  type LucideProps,
+  MapPin,
+  Monitor,
+  Moon,
+  Pencil,
+  Plus,
+  ReceiptText,
+  RefreshCw,
+  Search,
+  SearchX,
+  Server,
+  Settings,
+  ShieldCheck,
+  Sparkles,
+  Sun,
+  Target,
+  Trash,
+  TriangleAlert,
+  Wallet,
+  X,
+  Zap,
+} from "lucide-react";
 
-type IconProps = SVGProps<SVGSVGElement> & { size?: number };
+/** Icon props: any SVG attribute plus `size` (px). Icons are decorative by default. */
+export type IconProps = Omit<LucideProps, "ref"> & { size?: number };
 
-function Base({ size = 24, children, ...rest }: IconProps & { children: React.ReactNode }) {
-  return (
-    <svg
-      width={size}
-      height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      aria-hidden="true"
-      focusable="false"
-      {...rest}
-    >
-      {children}
-    </svg>
-  );
+function wrap(Icon: LucideIcon, defaultStroke = 1.9) {
+  function AppIcon({ size = 24, strokeWidth = defaultStroke, ...rest }: IconProps) {
+    return <Icon size={size} strokeWidth={strokeWidth} aria-hidden="true" focusable="false" {...rest} />;
+  }
+  AppIcon.displayName = `${Icon.displayName ?? "Lucide"}Icon`;
+  return AppIcon;
 }
 
-export const HomeIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M3.5 10.5 12 4l8.5 6.5V19a1.5 1.5 0 0 1-1.5 1.5h-4v-6h-6v6H5A1.5 1.5 0 0 1 3.5 19v-8.5Z" />
-  </Base>
-);
-
-export const CardsIcon = (p: IconProps) => (
-  <Base {...p}>
-    <rect x="2.5" y="5.5" width="19" height="13" rx="2.5" />
-    <path d="M2.5 10h19M6.5 14.5h4" />
-  </Base>
-);
-
-export const PayIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M13 2.5 5 13.5h6l-1 8 8-11h-6l1-8Z" />
-  </Base>
-);
-
-export const HistoryIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1" />
-    <path d="M3.5 4v4h4M12 7.5V12l3 2" />
-  </Base>
-);
-
-export const SettingsIcon = (p: IconProps) => (
-  <Base {...p}>
-    <circle cx="12" cy="12" r="3" />
-    <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
-  </Base>
-);
-
-export const PlusIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M12 5v14M5 12h14" />
-  </Base>
-);
-
-export const ChevronLeftIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="m15 18-6-6 6-6" />
-  </Base>
-);
-
-export const ChevronRightIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="m9 18 6-6-6-6" />
-  </Base>
-);
-
-export const CheckIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="m5 12.5 4.5 4.5L19 7.5" />
-  </Base>
-);
-
-export const CloseIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M6 6l12 12M18 6 6 18" />
-  </Base>
-);
-
-export const SearchIcon = (p: IconProps) => (
-  <Base {...p}>
-    <circle cx="11" cy="11" r="6.5" />
-    <path d="m20 20-4.2-4.2" />
-  </Base>
-);
-
-export const AlertIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M12 3.5 2.5 20h19L12 3.5Z" />
-    <path d="M12 10v4.5M12 17.2v.1" />
-  </Base>
-);
-
-export const InfoIcon = (p: IconProps) => (
-  <Base {...p}>
-    <circle cx="12" cy="12" r="9" />
-    <path d="M12 11v5.5M12 7.8v.1" />
-  </Base>
-);
-
-export const TrashIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M4 7h16M9.5 7V4.5h5V7M6 7l1 13h10l1-13M10 11v5.5M14 11v5.5" />
-  </Base>
-);
-
-export const RefreshIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M20 12a8 8 0 1 1-2.3-5.6" />
-    <path d="M20 4v4.5h-4.5" />
-  </Base>
-);
-
-export const SparkleIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M12 3.5 13.8 10 20.5 12l-6.7 2L12 20.5 10.2 14 3.5 12l6.7-2L12 3.5Z" />
-  </Base>
-);
-
-export const SunIcon = (p: IconProps) => (
-  <Base {...p}>
-    <circle cx="12" cy="12" r="4" />
-    <path d="M12 2.5v2M12 19.5v2M4.6 4.6 6 6M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4" />
-  </Base>
-);
-
-export const MoonIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5Z" />
-  </Base>
-);
-
-export const SystemIcon = (p: IconProps) => (
-  <Base {...p}>
-    <rect x="3" y="4.5" width="18" height="12" rx="2" />
-    <path d="M8.5 20h7M12 16.5V20" />
-  </Base>
-);
-
-export const BluetoothIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="m6.5 7.5 11 9L12 21V3l5.5 4.5-11 9" />
-  </Base>
-);
-
-export const EditIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4Z" />
-    <path d="m13.5 6.5 4 4" />
-  </Base>
-);
-
-export const ChevronDownIcon = (p: IconProps) => (
-  <Base {...p}>
-    <path d="m6 9 6 6 6-6" />
-  </Base>
-);
+export const HomeIcon = wrap(House);
+export const CardsIcon = wrap(CreditCard);
+export const WalletIcon = wrap(Wallet);
+export const PayIcon = wrap(Zap);
+export const HistoryIcon = wrap(ReceiptText);
+export const SettingsIcon = wrap(Settings);
+export const PlusIcon = wrap(Plus, 2.1);
+export const ChevronLeftIcon = wrap(ChevronLeft, 2.1);
+export const ChevronRightIcon = wrap(ChevronRight, 2.1);
+export const ChevronDownIcon = wrap(ChevronDown, 2.1);
+export const CheckIcon = wrap(Check, 2.2);
+export const CheckCircleIcon = wrap(CircleCheck);
+export const CloseIcon = wrap(X, 2.1);
+export const SearchIcon = wrap(Search);
+export const SearchOffIcon = wrap(SearchX);
+export const AlertIcon = wrap(TriangleAlert);
+export const InfoIcon = wrap(Info);
+export const TrashIcon = wrap(Trash);
+export const RefreshIcon = wrap(RefreshCw);
+export const SparkleIcon = wrap(Sparkles);
+export const SunIcon = wrap(Sun);
+export const MoonIcon = wrap(Moon);
+export const SystemIcon = wrap(Monitor);
+export const BluetoothIcon = wrap(Bluetooth);
+export const EditIcon = wrap(Pencil);
+export const KeyboardIcon = wrap(Keyboard);
+export const ReceiptIcon = wrap(ReceiptText);
+export const TargetIcon = wrap(Target);
+export const CompassIcon = wrap(Compass);
+export const ShieldIcon = wrap(ShieldCheck);
+export const ServerIcon = wrap(Server);
+export const ChartIcon = wrap(ChartNoAxesColumn);
+export const PinIcon = wrap(MapPin);

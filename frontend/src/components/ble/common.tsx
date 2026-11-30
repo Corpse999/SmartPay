@@ -27,12 +27,17 @@ function avatarColor(name: string): string {
 }
 
 /** Merchant initial on a stable gradient derived from the name. Decorative. */
-export function MerchantAvatar({ name, size = "md" }: { name: string; size?: "sm" | "md" }) {
+export function MerchantAvatar({ name, size = "md" }: { name: string; size?: "sm" | "md" | "lg" }) {
   const initial = (name.trim()[0] ?? "?").toUpperCase();
-  const dims = size === "sm" ? "h-11 w-11 rounded-2xl text-lg" : "h-14 w-14 rounded-2xl text-2xl";
+  const dims =
+    size === "sm"
+      ? "h-11 w-11 rounded-[14px] text-lg"
+      : size === "lg"
+        ? "h-16 w-16 rounded-[20px] text-[28px]"
+        : "h-14 w-14 rounded-2xl text-2xl";
   return (
     <span
-      className={`flex shrink-0 items-center justify-center font-bold text-white shadow-soft ${dims} ${avatarColor(name)}`}
+      className={`flex shrink-0 items-center justify-center font-bold shadow-[inset_0_0_0_1px_rgba(255,255,255,0.14),0_6px_16px_-8px_rgba(0,0,0,0.45)] ${dims} ${avatarColor(name)}`}
       aria-hidden="true"
     >
       {initial}
@@ -47,11 +52,11 @@ export function BleRadar({ size = "lg" }: { size?: "sm" | "lg" }) {
   return (
     <span className={`relative inline-block shrink-0 ${box}`} aria-hidden="true">
       {/* The three rings must stay the first children: delays are set via :nth-child. */}
-      <span className="ble-ring absolute inset-0 rounded-full border-2 border-primary/40 bg-primary/15" />
-      <span className="ble-ring absolute inset-0 rounded-full border-2 border-primary/40 bg-primary/15" />
-      <span className="ble-ring absolute inset-0 rounded-full border-2 border-primary/40 bg-primary/15" />
+      <span className="ble-ring absolute inset-0 rounded-full border border-primary/30 bg-primary/10" />
+      <span className="ble-ring absolute inset-0 rounded-full border border-primary/30 bg-primary/10" />
+      <span className="ble-ring absolute inset-0 rounded-full border border-primary/30 bg-primary/10" />
       <span
-        className={`ble-core absolute flex items-center justify-center rounded-full bg-primary text-primary-fg shadow-card ${core}`}
+        className={`ble-core absolute flex items-center justify-center rounded-full bg-primary text-primary-fg shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_12px_28px_-10px_var(--primary)] ${core}`}
       >
         <BluetoothIcon size={size === "lg" ? 34 : 16} strokeWidth={2.2} />
       </span>
@@ -62,9 +67,9 @@ export function BleRadar({ size = "lg" }: { size?: "sm" | "lg" }) {
 /** Label / value row of a `<dl>` (bill details, receipt). */
 export function DetailRow({ label, value, mono }: { label: string; value: string; mono?: boolean }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-2.5">
+    <div className="flex items-baseline justify-between gap-4 py-3">
       <dt className="shrink-0 text-muted">{label}</dt>
-      <dd className={`min-w-0 text-right font-medium break-words ${mono ? "num" : ""}`}>{value}</dd>
+      <dd className={`min-w-0 text-right font-semibold break-words ${mono ? "num" : ""}`}>{value}</dd>
     </div>
   );
 }

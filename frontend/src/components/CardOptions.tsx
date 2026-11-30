@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { BankCardVisual, CardThumb } from "@/components/BankCard";
-import { CheckIcon, PlusIcon, SparkleIcon } from "@/components/icons";
+import { CardsIcon, CheckIcon, PlusIcon, SparkleIcon } from "@/components/icons";
 import { btn, EmptyState, Money } from "@/components/ui";
 import { formatRate, formatUnits } from "@/lib/format";
 import type { CardOption } from "@/lib/types";
@@ -12,7 +12,7 @@ import type { CardOption } from "@/lib/types";
 export function NoCards() {
   return (
     <EmptyState
-      icon="💳"
+      icon={<CardsIcon size={26} />}
       title="Нет активных карт"
       text="Чтобы оплатить, добавьте хотя бы одну активную карту."
       action={
@@ -28,7 +28,7 @@ export function NoCards() {
 export function CapNote({ option }: { option: CardOption }) {
   if (option.capped) {
     return (
-      <p className="mt-3 rounded-xl bg-warning-soft px-3 py-2 text-[13px] font-medium text-warning">
+      <p className="mt-3 rounded-xl bg-warning-soft px-3 py-2.5 text-[13px] font-medium text-warning">
         Лимит вознаграждения: начислится <Money value={option.reward} forceDecimals /> вместо{" "}
         <Money value={option.reward_uncapped} forceDecimals />
       </p>
@@ -59,44 +59,47 @@ export function BestCard({
   const units = formatUnits(option.reward, option.card.reward_type, option.card.point_value);
   return (
     <div
-      className={`rounded-surface bg-surface p-4 shadow-soft ring-1 transition-shadow ${
-        isSelected ? "ring-2 ring-primary" : "ring-line"
+      className={`rounded-surface bg-surface p-4 shadow-soft transition-shadow ${
+        isSelected ? "ring-2 ring-primary" : "ring-1 ring-line"
       }`}
     >
-      <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-3 py-1 text-xs font-bold tracking-wide text-success uppercase">
-          <SparkleIcon size={14} />
+      <div className="flex min-h-11 items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-[12px] font-semibold text-success">
+          <SparkleIcon size={14} strokeWidth={2.2} />
           {label}
         </span>
         {!isSelected ? (
-          <button type="button" onClick={onSelect} className={btn.ghost}>
+          <button type="button" onClick={onSelect} className={`${btn.ghost} -mr-2`}>
             Выбрать
           </button>
         ) : (
-          <span className="inline-flex items-center gap-1 text-sm font-semibold text-accent">
-            <CheckIcon size={18} /> Выбрана
+          <span className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-accent">
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-primary text-primary-fg">
+              <CheckIcon size={13} strokeWidth={3} />
+            </span>
+            Выбрана
           </span>
         )}
       </div>
-      <div className="mt-3 flex gap-4">
-        <div className="w-[42%] max-w-[180px] shrink-0">
+      <div className="mt-2 flex items-center gap-4">
+        <div className="w-[40%] max-w-[170px] shrink-0">
           <BankCardVisual {...option.card} size="sm" />
         </div>
-        <div className="min-w-0 flex-1 py-0.5">
-          <p className="truncate font-semibold">{option.card.name}</p>
+        <div className="min-w-0 flex-1">
+          <p className="truncate text-[16px] font-semibold tracking-[-0.01em]">{option.card.name}</p>
           <p className="truncate text-[13px] text-muted">
             {option.card.bank} •• {option.card.last4}
           </p>
-          <p className="mt-2 text-[28px] leading-none font-bold tracking-tight text-success">
+          <p className="display mt-2.5 text-[28px] leading-none font-bold text-success">
             <Money value={option.reward} sign="+" forceDecimals />
           </p>
-          <p className="mt-1 text-[13px] font-medium text-muted">
+          <p className="mt-1.5 text-[13px] font-medium text-muted">
             <span className="num">{formatRate(option.rate)}</span>
             {units ? ` · ≈ ${units}` : ""}
           </p>
         </div>
       </div>
-      <p className="mt-3 text-sm text-fg/85">{option.explanation}</p>
+      <p className="mt-3.5 border-t border-line pt-3 text-[14px] leading-snug text-fg/80">{option.explanation}</p>
       <CapNote option={option} />
     </div>
   );
@@ -120,13 +123,13 @@ export function OptionRow({
       role="radio"
       aria-checked={selected}
       onClick={onSelect}
-      className={`flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left ring-1 transition-colors ${
-        selected ? "ring-2 ring-primary" : "ring-line hover:bg-surface-2"
+      className={`flex min-h-[64px] w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left shadow-soft transition-colors ${
+        selected ? "ring-2 ring-primary" : "ring-1 ring-line hover:bg-surface-2"
       }`}
     >
       <CardThumb color={option.card.color} payment_system={option.card.payment_system} />
       <span className="min-w-0 flex-1">
-        <span className="block truncate font-medium">
+        <span className="block truncate text-[15px] font-semibold">
           {option.card.name} <span className="text-muted">•• {option.card.last4}</span>
         </span>
         <span className="block truncate text-[13px] text-muted">
@@ -151,8 +154,8 @@ export function OptionRow({
         </span>
       </span>
       <span
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full ring-2 ${
-          selected ? "bg-primary text-primary-fg ring-primary" : "ring-line-strong"
+        className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full ${
+          selected ? "bg-primary text-primary-fg" : "ring-2 ring-line-strong ring-inset"
         }`}
         aria-hidden="true"
       >

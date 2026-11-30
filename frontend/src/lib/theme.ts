@@ -1,7 +1,7 @@
 export type ThemePref = "system" | "light" | "dark";
 
 export const THEME_STORAGE_KEY = "smartpay-theme";
-export const THEME_COLORS = { light: "#f3f4f7", dark: "#0a0b0f" } as const;
+export const THEME_COLORS = { light: "#f2f3f6", dark: "#08090b" } as const;
 
 /**
  * Inline <head> script: applies the saved theme before first paint and keeps

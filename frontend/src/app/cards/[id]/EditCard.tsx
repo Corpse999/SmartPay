@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { CardForm } from "@/components/CardForm";
+import { SearchOffIcon } from "@/components/icons";
 import { btn, EmptyState, ErrorState, LoadingBlock, Skeleton } from "@/components/ui";
 import { ApiError, api } from "@/lib/api";
 import { useApi } from "@/lib/hooks";
@@ -15,7 +16,7 @@ export function EditCard({ id }: { id: string }) {
   if (notFound) {
     return (
       <EmptyState
-        icon="🔍"
+        icon={<SearchOffIcon size={26} />}
         title="Карта не найдена"
         text="Возможно, она была удалена."
         action={

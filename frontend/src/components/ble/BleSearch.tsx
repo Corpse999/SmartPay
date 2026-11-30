@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { BleRadar, EXPIRY_WARNING_MS, merchantAddress, MerchantAvatar, remainingMs } from "@/components/ble/common";
-import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, PayIcon } from "@/components/icons";
-import { BleBadge, btn, Money } from "@/components/ui";
+import { AlertIcon, ChevronLeftIcon, ChevronRightIcon, KeyboardIcon } from "@/components/icons";
+import { BleBadge, btn, iconBtn, Money } from "@/components/ui";
 import { ApiError, errorMessage, isAbortError, api } from "@/lib/api";
 import { formatCountdown, plural } from "@/lib/format";
 import { usePageVisible, useSecondNow } from "@/lib/hooks";
@@ -90,22 +90,18 @@ export function BleSearch({
 
   return (
     <div className="animate-fade-up flex min-h-[70dvh] flex-col">
-      <header className="flex items-center gap-2 pt-2 pb-4">
-        <Link
-          href="/"
-          aria-label="На главную"
-          className="-ml-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-fg transition-colors hover:bg-surface-2"
-        >
-          <ChevronLeftIcon />
+      <header className="grid grid-cols-[44px_1fr_auto] items-center gap-2 pt-1 pb-4">
+        <Link href="/" aria-label="На главную" className={iconBtn}>
+          <ChevronLeftIcon size={22} />
         </Link>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="min-w-0 flex-1 truncate text-[22px] leading-tight font-bold tracking-tight outline-none"
+          className="min-w-0 truncate text-center text-[17px] leading-tight font-semibold outline-none"
         >
           Оплата
         </h1>
-        <BleBadge showLabel className="px-2 py-1 text-[12px]" />
+        <BleBadge showLabel className="min-h-7 rounded-full px-2.5 text-[12px]" />
       </header>
 
       <p className="sr-only" role="status" aria-live="polite">
@@ -119,8 +115,8 @@ export function BleSearch({
       ) : (
         <div className="flex flex-1 flex-col items-center justify-center px-2 py-6 text-center">
           <BleRadar />
-          <p className="mt-6 text-xl font-bold tracking-tight">Ищем терминал рядом…</p>
-          <p className="mt-2 max-w-[320px] text-[15px] text-muted">
+          <p className="display mt-6 text-[24px] font-bold">Ищем терминал рядом…</p>
+          <p className="mt-2 max-w-[300px] text-[15px] leading-snug text-muted">
             Попросите кассира выставить счёт и держите телефон рядом с терминалом
           </p>
         </div>
@@ -130,7 +126,7 @@ export function BleSearch({
 
       <div className="mt-auto pt-6">
         <Link href="/pay/manual" className={`${btn.secondary} w-full`}>
-          <PayIcon size={20} />
+          <KeyboardIcon size={20} />
           Ввести вручную
         </Link>
       </div>
@@ -180,7 +176,7 @@ function TerminalList({
               <button
                 type="button"
                 onClick={() => onSelect(inv)}
-                className="flex w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left ring-1 ring-line transition-colors hover:bg-surface-2 active:scale-[0.99]"
+                className="flex min-h-[68px] w-full items-center gap-3 rounded-2xl bg-surface p-3 text-left shadow-soft ring-1 ring-line transition-colors hover:bg-surface-2 active:scale-[0.99]"
               >
                 <MerchantAvatar name={inv.merchant.name} size="sm" />
                 <span className="min-w-0 flex-1">

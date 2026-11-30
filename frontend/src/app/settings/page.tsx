@@ -1,8 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { InfoIcon, MoonIcon, RefreshIcon, SunIcon, SystemIcon } from "@/components/icons";
-import { btn, InlineConfirm, PageHeader, Section, SegmentedControl, Surface } from "@/components/ui";
+import { InfoIcon, MoonIcon, RefreshIcon, ServerIcon, SunIcon, SystemIcon } from "@/components/icons";
+import { btn, IconTile, InlineConfirm, PageHeader, Section, SegmentedControl, Surface } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useApi, useThemePref } from "@/lib/hooks";
 import { setThemePref, type ThemePref } from "@/lib/theme";
@@ -35,15 +35,15 @@ export default function SettingsPage() {
     <div className="animate-fade-up">
       <PageHeader title="Настройки" />
 
-      <Section title="Оформление" className="mt-2">
+      <Section title="Оформление" className="mt-0">
         <SegmentedControl<ThemePref>
           label="Тема оформления"
           value={theme}
           onChange={setThemePref}
           options={[
-            { value: "system", label: "Системная", icon: <SystemIcon size={18} /> },
-            { value: "light", label: "Светлая", icon: <SunIcon size={18} /> },
-            { value: "dark", label: "Тёмная", icon: <MoonIcon size={18} /> },
+            { value: "system", label: "Системная", icon: <SystemIcon size={17} /> },
+            { value: "light", label: "Светлая", icon: <SunIcon size={17} /> },
+            { value: "dark", label: "Тёмная", icon: <MoonIcon size={17} /> },
           ]}
         />
         <p className="mt-2 px-1 text-[13px] text-muted">«Системная» следует настройкам устройства.</p>
@@ -51,10 +51,15 @@ export default function SettingsPage() {
 
       <Section title="Демо-данные">
         <Surface className="p-4">
-          <p className="text-sm text-muted">
-            Вернёт приложение к исходному состоянию: 4 демо-карты и несколько платежей. Ваши карты и история будут
-            удалены.
-          </p>
+          <div className="flex gap-3.5">
+            <IconTile tone="warning">
+              <RefreshIcon size={21} />
+            </IconTile>
+            <p className="text-[14px] leading-snug text-muted">
+              Вернёт приложение к исходному состоянию: 4 демо-карты и несколько платежей. Ваши карты и история будут
+              удалены.
+            </p>
+          </div>
           <div className="mt-4" aria-live="polite">
             {confirmReset ? (
               <InlineConfirm
@@ -94,21 +99,24 @@ export default function SettingsPage() {
       </Section>
 
       <Section title="О приложении">
-        <Surface className="space-y-3 p-4 text-sm">
-          <div className="flex gap-3">
-            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-accent-soft text-accent">
-              <InfoIcon size={22} />
-            </span>
-            <div>
-              <p className="font-semibold">SmartPay · демо-версия</p>
-              <p className="mt-1 text-muted">
+        <Surface className="overflow-hidden text-sm">
+          <div className="flex gap-3.5 p-4">
+            <IconTile>
+              <InfoIcon size={21} />
+            </IconTile>
+            <div className="min-w-0">
+              <p className="text-[16px] font-semibold">SmartPay · демо-версия</p>
+              <p className="mt-1 leading-snug text-muted">
                 Приложение подсказывает, какой картой выгоднее оплатить покупку, по заданным вами условиям кэшбэка.
                 Это демонстрация: подключения к банкам нет, реальные платежи не проводятся, все данные условные.
               </p>
             </div>
           </div>
-          <div className="flex items-center justify-between border-t border-line pt-3">
-            <span className="text-muted">Сервер</span>
+          <div className="flex min-h-[60px] items-center gap-3.5 border-t border-line py-2 pr-2 pl-4">
+            <IconTile tone="neutral" size="sm">
+              <ServerIcon size={18} />
+            </IconTile>
+            <span className="flex-1 text-[15px] font-medium">Сервер</span>
             <span className="inline-flex items-center gap-2 font-medium">
               <span
                 className={`h-2.5 w-2.5 rounded-full ${
