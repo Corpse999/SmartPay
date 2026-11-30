@@ -431,7 +431,293 @@ body {
   animation: check-draw 0.45s 0.25s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
 
+/* ---------- Launch intro ----------
+ * Plays while <html> has the `intro` class: INTRO_INIT_SCRIPT (lib/intro.ts) adds it before first paint once per
+ * app launch and removes it when the intro is over. Timeline (from first paint):
+ *   0–0.45s     the round brand mark scales / un-blurs in at the centre, a soft brand glow opens behind it;
+ *   0.45–1.25s  unroll: the mark rolls left (one counter-clockwise turn) while "SmartPay" is revealed from
+ *               behind it (clip-path sweep) and the lockup slides to end up centred — one continuous motion;
+ *   1.05–1.75s  tagline rises in, phrase by phrase: "Больше выгоды." then "Меньше усилий.";
+ *   1.35–2.05s  a single brand-blue light sweep runs across the wordmark;
+ *   2.2s        hand-off (--intro-handoff): the overlay fades out (gone at 2.6s, lockup drifts up slightly);
+ *               page content rises in (Home: header, hero, pay CTA, cards, payments staggered by 60ms, done by
+ *               ~3.0s), the tab bar slides up from the bottom edge.
+ * The overlay hides itself in pure CSS (visibility: hidden, no pointer events), so it can never get stuck even if
+ * the script that removes the class doesn't run. Only transform / opacity / clip-path / mask / filter on small
+ * elements are animated.
+ */
+:root {
+  --intro-handoff: 2.2s;
+  /* The unroll: one shared timing for the mark's roll, the lockup slide and the word reveal. */
+  --intro-unroll: 0.8s cubic-bezier(0.65, 0, 0.25, 1) 0.45s both;
+}
+
+.intro-overlay {
+  display: none;
+}
+.intro .intro-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: hidden;
+  background: var(--bg);
+  pointer-events: none;
+  /* Opaque until the hand-off (2.2s of 2.6s), then fades out and hides itself. */
+  animation: intro-overlay 2.6s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+@keyframes intro-overlay {
+  0%,
+  84.6% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+.intro-brand {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* Manrope straight from next/font (preloaded by the root layout, with its size-adjusted fallback face). */
+  font-family: var(--font-manrope), -apple-system, BlinkMacSystemFont, sans-serif;
+  animation: intro-brand-out 0.4s cubic-bezier(0.4, 0, 1, 1) var(--intro-handoff) both;
+}
+@keyframes intro-brand-out {
+  to {
+    transform: translateY(-10px) scale(0.98);
+  }
+}
+
+/* Lockup = mark + gap + word, centred in its final state. It starts shifted right by half of (gap + word) —
+   50% of its own width minus half the mark (28px) — so that at first the mark alone sits at the centre. */
+.intro-lockup {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  animation: intro-lockup var(--intro-unroll);
+}
+@keyframes intro-lockup {
+  from {
+    transform: translateX(calc(50% - 28px));
+  }
+  to {
+    transform: none;
+  }
+}
+
+.intro-mark {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  height: 56px;
+  width: 56px;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  border-radius: 9999px;
+  background: #2b3bff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    0 14px 32px -14px rgba(43, 59, 255, 0.7);
+  color: #fff;
+  animation: intro-mark 1.25s linear both;
+}
+/* 0–0.45s: appear at the centre. 0.45–1.25s: roll left (one counter-clockwise turn), same easing as the unroll. */
+.intro-mark-glyph {
+  height: 24px;
+  width: auto;
+}
+@keyframes intro-mark {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(360deg);
+    filter: blur(8px);
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  36% {
+    opacity: 1;
+    transform: scale(1) rotate(360deg);
+    filter: blur(0);
+    animation-timing-function: cubic-bezier(0.65, 0, 0.25, 1);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+    filter: blur(0);
+  }
+}
+
+/* Wordmark: "Smart" in --fg, "Pay" in brand blue — legible in both themes. Revealed left-to-right from behind
+   the mark; the vertical / right insets are negative so descenders and the last glyph's overhang aren't cut. */
+.intro-word {
+  position: relative;
+  color: var(--fg);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+  animation: intro-word var(--intro-unroll);
+}
+@keyframes intro-word {
+  from {
+    clip-path: inset(-30% 100% -30% 0);
+  }
+  to {
+    clip-path: inset(-30% -10% -30% 0);
+  }
+}
+.intro-word-accent {
+  color: var(--primary);
+}
+/* One light sweep: the same text in light brand blue, visible only through a moving mask band. */
+.intro-word::after {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: #8fb0ff;
+  mask-image: linear-gradient(100deg, transparent 40%, #000 50%, transparent 60%);
+  mask-size: 300% 100%;
+  mask-repeat: no-repeat;
+  animation: intro-sheen 0.7s cubic-bezier(0.4, 0, 0.2, 1) 1.35s both;
+}
+@keyframes intro-sheen {
+  from {
+    mask-position: 100% 0;
+  }
+  to {
+    mask-position: 0% 0;
+  }
+}
+
+.intro-tagline {
+  margin-top: 14px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: 0.3em;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: -0.005em;
+  text-align: center;
+}
+.intro-tagline > span {
+  white-space: nowrap;
+  animation: intro-tagline 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) 1.05s both;
+}
+.intro-tagline > span + span {
+  animation-delay: 1.2s;
+}
+@keyframes intro-tagline {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: blur(0);
+  }
+}
+
+/* Soft brand glow behind the lockup */
+.intro-halo {
+  position: absolute;
+  height: 240px;
+  width: 340px;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(61, 109, 255, 0.2), transparent);
+  animation: intro-halo 1.2s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes intro-halo {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+/* Other routes: their usual fade-up, started at the hand-off instead of under the overlay. */
+.intro .animate-fade-up {
+  animation-delay: var(--intro-handoff);
+}
+/* Home: the blocks rise in one after another instead of the page fading up as a whole. */
+.intro .intro-stagger {
+  animation: none;
+}
+.intro .intro-stagger > * {
+  animation: intro-rise 0.55s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--intro-handoff);
+}
+.intro .intro-stagger > :nth-child(2) {
+  animation-delay: calc(var(--intro-handoff) + 0.06s);
+}
+.intro .intro-stagger > :nth-child(3) {
+  animation-delay: calc(var(--intro-handoff) + 0.12s);
+}
+.intro .intro-stagger > :nth-child(4) {
+  animation-delay: calc(var(--intro-handoff) + 0.18s);
+}
+.intro .intro-stagger > :nth-child(n + 5) {
+  animation-delay: calc(var(--intro-handoff) + 0.24s);
+}
+
+/* Tab bar: slides up from below the screen edge. Transform only — opacity on an ancestor would become the
+   backdrop root and break the bar's backdrop blur mid-animation. The wrapper is made fixed (zero height at the
+   bottom edge) only for the duration of the intro so the fixed <nav> inside keeps its position while the
+   transformed wrapper is its containing block. */
+.intro .intro-tabbar {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 40;
+  animation: intro-tabbar 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation-delay: var(--intro-handoff);
+}
+@keyframes intro-tabbar {
+  from {
+    transform: translateY(calc(var(--tabbar-h) + env(safe-area-inset-bottom) + 12px));
+  }
+  to {
+    transform: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  /* The intro script skips the intro under reduced motion; this is a guard in case the class is set anyway. */
+  .intro .intro-overlay {
+    display: none;
+  }
+  .intro .animate-fade-up,
+  .intro .intro-stagger > *,
+  .intro .intro-tabbar {
+    animation-delay: 0s !important;
+  }
+
   /* Static concentric rings instead of the pulsing radar. */
   .ble-ring {
     animation: none;

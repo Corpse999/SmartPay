@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { BankCardVisual } from "@/components/BankCard";
+import { BrandMark } from "@/components/BrandMark";
 import { BluetoothIcon, ChevronRightIcon, KeyboardIcon, PlusIcon, ReceiptIcon } from "@/components/icons";
 import { TransactionListSkeleton, TransactionRow } from "@/components/TransactionRow";
 import {
@@ -19,19 +20,10 @@ import { maxRate } from "@/lib/cards";
 import { formatRate, formatShare, formatShortDate } from "@/lib/format";
 import { useApi, useNow } from "@/lib/hooks";
 
-function greetingFor(hour: number | null): string {
-  if (hour === null) return "Здравствуйте";
-  if (hour < 5) return "Доброй ночи";
-  if (hour < 12) return "Доброе утро";
-  if (hour < 18) return "Добрый день";
-  return "Добрый вечер";
-}
-
 const monthFmt = new Intl.DateTimeFormat("ru-RU", { month: "long" });
 
 export default function HomePage() {
   const now = useNow();
-  const hour = now === null ? null : new Date(now).getHours();
   const month = now === null ? null : monthFmt.format(now);
 
   const stats = useApi("stats", (s) => api.stats(s));
@@ -39,19 +31,16 @@ export default function HomePage() {
   const txs = useApi("tx5", (s) => api.transactions(5, s));
 
   return (
-    <div className="animate-fade-up">
+    <div className="animate-fade-up intro-stagger">
       <header className="flex items-center justify-between gap-3 pt-1 pb-5">
         <div className="flex min-w-0 items-center gap-3">
           <span
-            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#4a78ff] to-[#1b3fb8] text-[14px] font-bold tracking-tight text-white shadow-soft"
+            className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#2B3BFF] text-white shadow-soft"
             aria-hidden="true"
           >
-            SP
+            <BrandMark className="h-[19px] w-auto" />
           </span>
-          <div className="min-w-0">
-            <p className="truncate text-[13px] font-medium text-muted">{greetingFor(hour)}</p>
-            <h1 className="display truncate text-[22px] leading-tight font-bold">SmartPay</h1>
-          </div>
+          <h1 className="display min-w-0 truncate text-[22px] leading-tight font-bold">SmartPay</h1>
         </div>
         <span className="shrink-0 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-muted shadow-soft ring-1 ring-line">
           Демо-режим
