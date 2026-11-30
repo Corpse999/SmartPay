@@ -123,9 +123,10 @@
    the first *visible pixels* (not element boxes) must start below that. All page headers have pt-1 (4px),
    so with 24px: 44px round buttons (back / BLE headers, incl. ring-1) start at ~27px, the Home avatar
    at ~29.5px, and PageHeader's 32px title cap height (Manrope, leading 1.1) at ~35px.
-   On-device history: 20px — overlapped; 36px — too low. */
+   On-device history: 20px — overlapped (while a fixed top strip existed); 36px — too low; 24px — user wanted
+   headers higher, now 14px (iOS blur may touch the round buttons' tops, accepted). */
 :root {
-  --top-gap: 24px;
+  --top-gap: 14px;
   /* Tab bar content height above the home indicator: 49pt, the native iOS UITabBar (iPhone 15 Pro: 49 + 34pt
      safe-area-inset-bottom = 83pt). Layout padding and sticky panels above the bar are derived from it. */
   --tabbar-h: 49px;

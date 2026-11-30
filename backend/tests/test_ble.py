@@ -686,8 +686,8 @@ def test_end_to_end_ble_payment(client, nspk_app):
         assert tx_count(client) == before + 1
 
         # A new invoice on the same terminal cancels the waiting one.
-        first = create_invoice(nspk_app, "m-ozon", 100)
-        second = create_invoice(nspk_app, "m-ozon", 200)
+        first = create_invoice(nspk_app, "m-perekrestok", 100)
+        second = create_invoice(nspk_app, "m-perekrestok", 200)
         r = client.post("/api/ble/pay", json={"invoice_id": first["invoice_id"]})
         assert r.status_code == 409 and r.json()["detail"] == "Счёт отменён"
         missing = client.post("/api/ble/pay", json={"invoice_id": "B" + "9" * 31})
@@ -706,7 +706,7 @@ def test_end_to_end_ble_payment(client, nspk_app):
 def test_end_to_end_lost_response_retry(client, nspk_app):
     lossy = LossyTerminal(nspk_app, lose=1)
     with use_terminal(lossy):
-        inv = create_invoice(nspk_app, "m-ozon", 77)
+        inv = create_invoice(nspk_app, "m-perekrestok", 77)
         before = tx_count(client)
         r = client.post("/api/ble/pay", json={"invoice_id": inv["invoice_id"]})
         assert r.status_code == 201, r.text
@@ -718,7 +718,7 @@ def test_end_to_end_lost_response_retry(client, nspk_app):
 
         # every response lost: 502 "status is being clarified", no bank transaction (residual case)
         lossy.lose, lossy.pay_bodies = 10, []
-        inv2 = create_invoice(nspk_app, "m-lukoil", 5)
+        inv2 = create_invoice(nspk_app, "m-shokoladnitsa", 5)
         r = client.post("/api/ble/pay", json={"invoice_id": inv2["invoice_id"]})
         assert r.status_code == 502
         assert r.json()["detail"] == "Платёжный терминал недоступен, статус платежа уточняется"

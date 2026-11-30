@@ -74,13 +74,13 @@ def nearby(client, headers=TOKEN):
 def test_health_and_merchants(client):
     assert client.get("/api/health").json() == {"status": "ok"}
     merchants = client.get("/api/merchants").json()
-    assert len(merchants) == 15
-    assert len({m["id"] for m in merchants}) == 15
-    assert len({m["terminal_id"] for m in merchants}) == 15
+    assert len(merchants) == 5
+    assert len({m["id"] for m in merchants}) == 5
+    assert len({m["terminal_id"] for m in merchants}) == 5
     p = next(m for m in merchants if m["id"] == "m-pyaterochka")
-    assert p == {"id": "m-pyaterochka", "name": "Пятёрочка", "legal_name": "ООО «Пятёрочка» (демо)",
-                 "inn": "7700000001", "mcc": "5411", "city": "Москва",
-                 "address": "ул. Тверская, 12", "terminal_id": "10000001"}
+    assert p == {"id": "m-pyaterochka", "name": "Пятёрочка", "legal_name": "ООО «Агроторг»",
+                 "inn": "7825706086", "mcc": "5411", "city": "Москва",
+                 "address": "Строгинский бул., 1, ТЦ «Дарья»", "terminal_id": "10000001"}
     for m in merchants:
         assert re.fullmatch(r"[0-9]{10}", m["inn"]) and re.fullmatch(r"[0-9]{4}", m["mcc"])
         assert re.fullmatch(r"[0-9]{8}", m["terminal_id"])
@@ -98,7 +98,7 @@ def test_cashier_page(client):
 
 
 def test_qr_endpoints_are_gone(client):
-    assert client.post("/api/qr", json={"merchant_id": "m-ozon", "type": "static"}).status_code == 404
+    assert client.post("/api/qr", json={"merchant_id": "m-perekrestok", "type": "static"}).status_code == 404
     assert client.get("/api/qr/AD" + "0" * 30).status_code == 404
 
 
@@ -122,7 +122,7 @@ def test_create_invoice(client):
 
 
 def test_order_numbers_are_sequential(client):
-    numbers = [make_invoice(client, merchant_id=m)["order_number"] for m in ("m-ozon", "m-mts", "m-ozon")]
+    numbers = [make_invoice(client, merchant_id=m)["order_number"] for m in ("m-perekrestok", "m-gorzdrav", "m-perekrestok")]
     assert numbers == ["000001", "000002", "000003"]
 
 
@@ -139,15 +139,15 @@ def test_purpose_empty_or_missing_is_null(client):
 
 
 @pytest.mark.parametrize("body", [
-    {"merchant_id": "m-ozon"},
-    {"merchant_id": "m-ozon", "amount": None},
-    {"merchant_id": "m-ozon", "amount": 0},
-    {"merchant_id": "m-ozon", "amount": 0.001},
-    {"merchant_id": "m-ozon", "amount": 10.005},
-    {"merchant_id": "m-ozon", "amount": 1_000_000.01},
-    {"merchant_id": "m-ozon", "amount": -5},
-    {"merchant_id": "m-ozon", "amount": "abc"},
-    {"merchant_id": "m-ozon", "amount": 5, "purpose": "x" * 141},
+    {"merchant_id": "m-perekrestok"},
+    {"merchant_id": "m-perekrestok", "amount": None},
+    {"merchant_id": "m-perekrestok", "amount": 0},
+    {"merchant_id": "m-perekrestok", "amount": 0.001},
+    {"merchant_id": "m-perekrestok", "amount": 10.005},
+    {"merchant_id": "m-perekrestok", "amount": 1_000_000.01},
+    {"merchant_id": "m-perekrestok", "amount": -5},
+    {"merchant_id": "m-perekrestok", "amount": "abc"},
+    {"merchant_id": "m-perekrestok", "amount": 5, "purpose": "x" * 141},
     {"merchant_id": "", "amount": 5},
     {"amount": 5},
 ])
@@ -157,7 +157,7 @@ def test_create_validation(client, body):
 
 @pytest.mark.parametrize("raw", ["NaN", "Infinity", "-Infinity"])
 def test_create_rejects_non_finite(client, raw):
-    r = client.post("/api/invoices", content='{"merchant_id": "m-ozon", "amount": %s}' % raw,
+    r = client.post("/api/invoices", content='{"merchant_id": "m-perekrestok", "amount": %s}' % raw,
                     headers={"Content-Type": "application/json"})
     assert r.status_code == 422
 
@@ -218,9 +218,9 @@ def test_cancel_paid_409(client):
 
 
 def test_new_invoice_cancels_previous_waiting_of_same_merchant(client):
-    first = make_invoice(client, merchant_id="m-ozon")
-    other_merchant = make_invoice(client, merchant_id="m-mts")
-    second = make_invoice(client, merchant_id="m-ozon")
+    first = make_invoice(client, merchant_id="m-perekrestok")
+    other_merchant = make_invoice(client, merchant_id="m-gorzdrav")
+    second = make_invoice(client, merchant_id="m-perekrestok")
     assert get_invoice(client, first["invoice_id"])["status"] == "cancelled"
     assert get_invoice(client, second["invoice_id"])["status"] == "waiting"
     assert get_invoice(client, other_merchant["invoice_id"])["status"] == "waiting"
@@ -229,11 +229,11 @@ def test_new_invoice_cancels_previous_waiting_of_same_merchant(client):
 
 
 def test_new_invoice_keeps_paid_and_expired_statuses(client, shift_clock):
-    paid = make_invoice(client, merchant_id="m-ozon")
+    paid = make_invoice(client, merchant_id="m-perekrestok")
     assert pay(client, paid["invoice_id"], 1500).status_code == 201
-    stale = make_invoice(client, merchant_id="m-ozon")
+    stale = make_invoice(client, merchant_id="m-perekrestok")
     shift_clock(timedelta(minutes=10))
-    make_invoice(client, merchant_id="m-ozon")
+    make_invoice(client, merchant_id="m-perekrestok")
     assert get_invoice(client, paid["invoice_id"])["status"] == "paid"
     assert get_invoice(client, stale["invoice_id"])["status"] == "expired"
 
@@ -253,11 +253,11 @@ def test_nearby_empty(client):
 
 
 def test_nearby_only_waiting_newest_first(client, shift_clock):
-    expired = make_invoice(client, merchant_id="m-ozon")
+    expired = make_invoice(client, merchant_id="m-perekrestok")
     shift_clock(timedelta(minutes=5, seconds=1))
-    paid = make_invoice(client, merchant_id="m-mts")
-    cancelled = make_invoice(client, merchant_id="m-lukoil")
-    a = make_invoice(client, merchant_id="m-teremok", amount=10)
+    paid = make_invoice(client, merchant_id="m-gorzdrav")
+    cancelled = make_invoice(client, merchant_id="m-shokoladnitsa")
+    a = make_invoice(client, merchant_id="m-pyaterochka", amount=10)
     b = make_invoice(client, merchant_id="m-vkusvill", amount=20)
     assert pay(client, paid["invoice_id"], 1500).status_code == 201
     assert client.post(f"/api/invoices/{cancelled['invoice_id']}/cancel").status_code == 200
@@ -399,8 +399,8 @@ def test_idempotent_replay_after_expiry(client, shift_clock):
 
 
 def test_idempotency_key_conflict_409(client):
-    paid = make_invoice(client, merchant_id="m-ozon")
-    other = make_invoice(client, merchant_id="m-mts")
+    paid = make_invoice(client, merchant_id="m-perekrestok")
+    other = make_invoice(client, merchant_id="m-gorzdrav")
     assert pay(client, paid["invoice_id"], 1500, payer_ref="ref-c").status_code == 201
     # same key, different amount / different invoice -> conflict, nothing paid
     r = pay(client, paid["invoice_id"], 1501, payer_ref="ref-c")
@@ -412,8 +412,8 @@ def test_idempotency_key_conflict_409(client):
 
 
 def test_idempotency_key_is_per_payer_bank(client):
-    a_inv = make_invoice(client, merchant_id="m-ozon")
-    b_inv = make_invoice(client, merchant_id="m-mts")
+    a_inv = make_invoice(client, merchant_id="m-perekrestok")
+    b_inv = make_invoice(client, merchant_id="m-gorzdrav")
     a = pay(client, a_inv["invoice_id"], 1500, payer_ref="same")
     b = pay(client, b_inv["invoice_id"], 1500, payer_ref="same", payer_bank="100000000005")
     assert a.status_code == b.status_code == 201
@@ -489,7 +489,7 @@ CREATE TABLE payment_keys (
     payer_bank TEXT NOT NULL, payer_ref TEXT NOT NULL,
     operation_id TEXT NOT NULL REFERENCES payments(operation_id), PRIMARY KEY (payer_bank, payer_ref)
 );
-INSERT INTO qr_codes VALUES ('AD' || '0000000000000000000000000000AA', 'dynamic', 'm-ozon', 150000, NULL,
+INSERT INTO qr_codes VALUES ('AD' || '0000000000000000000000000000AA', 'dynamic', 'm-perekrestok', 150000, NULL,
     'https://qr.nspk.demo/x', '2026-01-01T00:00:00+00:00', '2026-01-01T00:15:00+00:00',
     '2026-01-01T00:01:00+00:00');
 INSERT INTO payments VALUES ('A' || '000000000000000000000000000000B', 'AD0000000000000000000000000000AA',

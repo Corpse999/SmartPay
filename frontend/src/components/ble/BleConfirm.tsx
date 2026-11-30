@@ -95,24 +95,26 @@ export function BleConfirm({
 
   return (
     <div className="animate-fade-up">
-      <header className="grid grid-cols-[44px_1fr_auto] items-center gap-2 pt-1 pb-3">
-        <button
-          type="button"
-          onClick={onBack}
-          disabled={paying}
-          aria-label="Назад к поиску терминала"
-          className={iconBtn}
-        >
-          <ChevronLeftIcon size={22} />
-        </button>
+      <header className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 pt-1 pb-5">
+        <div className="justify-self-start">
+          <button
+            type="button"
+            onClick={onBack}
+            disabled={paying}
+            aria-label="Назад к поиску терминала"
+            className={iconBtn}
+          >
+            <ChevronLeftIcon size={22} />
+          </button>
+        </div>
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="min-w-0 truncate text-center text-[17px] leading-tight font-semibold outline-none"
+          className="display text-center text-[26px] leading-tight font-bold outline-none"
         >
           Оплата
         </h1>
-        <BleBadge showLabel className="min-h-7 rounded-full px-2.5 text-[12px]" />
+        <BleBadge showLabel className="min-h-8 justify-self-end rounded-full px-3 text-[12px]" />
       </header>
 
       <InvoiceSheet invoice={invoice} left={left} />
