@@ -163,6 +163,12 @@ body {
   outline-offset: 2px;
 }
 
+/* Programmatic focus targets (headings focused for screen readers) — no ring. */
+[tabindex="-1"]:focus,
+[tabindex="-1"]:focus-visible {
+  outline: none;
+}
+
 .num {
   font-variant-numeric: tabular-nums;
   font-feature-settings: "tnum";
