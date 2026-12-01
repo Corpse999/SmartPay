@@ -1,18 +1,18 @@
-# Demo NSPK — `nspk/`
+# Демо-НСПК — `nspk/`
 
-A stand-in for the payment system operator, used by the SmartPay demo. Contract: `../docs/BLE_PAY.md`
-(section 1). Port **8001**.
+Заглушка оператора платёжной системы для демо SmartPay. Контракт: `../docs/BLE_PAY.md`
+(раздел 1). Порт **8001**.
 
-- registry of 15 demo merchants (fictional legal data and Moscow addresses, real MCC codes, 8-digit terminal ids);
-- terminal invoices («счета»): the cashier issues an invoice (amount, optional purpose), it lives **5 minutes**;
-  a terminal has one active invoice — issuing a new one cancels the merchant's other waiting invoices;
-- «BLE scan» for the bank: `GET /api/nearby` returns waiting invoices (newest first, max 10). **Bluetooth is
-  simulated** — browsers cannot act as a BLE peripheral, so "discovery" is this endpoint;
-- accepts payments from the bank (`POST /api/payments`); `(payer_bank, payer_ref)` is an idempotency key —
-  a repeated request returns the original operation instead of paying twice;
-- «Касса» page at `GET /` — a POS-terminal screen: issue an invoice, watch it get paid, cancel it.
+- реестр из 15 демо-магазинов (вымышленные юрданные и московские адреса, реальные коды MCC, 8-значные id терминалов);
+- счета терминалов: кассир выставляет счёт (сумма, необязательное назначение), он живёт **5 минут**;
+  у терминала один активный счёт — новый счёт отменяет остальные ожидающие счета магазина;
+- «BLE-поиск» для банка: `GET /api/nearby` возвращает ожидающие счета (сначала новые, не больше 10). **Bluetooth
+  имитируется** — браузер не может быть BLE-периферией, поэтому «обнаружение» — это этот эндпоинт;
+- приём платежей от банка (`POST /api/payments`); `(payer_bank, payer_ref)` — ключ идемпотентности:
+  повторный запрос возвращает исходную операцию, а не проводит оплату дважды;
+- страница «Касса» на `GET /` — экран POS-терминала: выставить счёт, увидеть оплату, отменить счёт.
 
-| Method | Path | Auth |
+| Метод | Путь | Авторизация |
 |---|---|---|
 | GET | `/`, `/api/health`, `/api/merchants` | — |
 | POST | `/api/invoices` | — |
@@ -21,44 +21,44 @@ A stand-in for the payment system operator, used by the SmartPay demo. Contract:
 | GET | `/api/nearby` | `X-Bank-Token` |
 | POST | `/api/payments` | `X-Bank-Token` |
 
-## Run
+## Запуск
 
 ```bash
 cd nspk
-# reuse the backend venv (or create a new one) and install deps:
+# используйте venv бэкенда (или создайте новый) и установите зависимости:
 ../backend/.venv/Scripts/python -m pip install -r requirements.txt     # Windows
 # ../backend/.venv/bin/python -m pip install -r requirements.txt       # macOS/Linux
 ../backend/.venv/Scripts/python -m uvicorn nspk_app.main:app --reload --host 127.0.0.1 --port 8001
 ```
 
-Bind to `127.0.0.1` (uvicorn's default): issuing/cancelling invoices and the cashier page have no authentication.
+Слушайте на `127.0.0.1` (по умолчанию в uvicorn): выставление/отмена счетов и страница кассы не требуют аутентификации.
 
-Open http://localhost:8001/ (cashier), API docs: http://localhost:8001/docs.
-Start the bank backend on port 8000 (`../backend/README.md`) to pay invoices from the app.
+Откройте http://localhost:8001/ (касса), документация API: http://localhost:8001/docs.
+Чтобы оплачивать счета из приложения, запустите бэкенд банка на порту 8000 (`../backend/README.md`).
 
-Env:
+Переменные окружения:
 
-| Variable | Default | Meaning |
+| Переменная | По умолчанию | Назначение |
 |---|---|---|
-| `NSPK_DB_PATH` | `nspk/data/nspk.db` | SQLite file (relative paths resolve against `nspk/`) |
-| `NSPK_BANK_TOKEN` | `demo-bank-token` | shared secret the bank sends as `X-Bank-Token`; the default is a public demo value — change it (in both services) if the port is exposed |
+| `NSPK_DB_PATH` | `nspk/data/nspk.db` | файл SQLite (относительные пути считаются от `nspk/`) |
+| `NSPK_BANK_TOKEN` | `demo-bank-token` | общий секрет, который банк передаёт в `X-Bank-Token`; по умолчанию публичное демо-значение — смените его (в обоих сервисах), если порт открыт |
 
-Storage: tables `invoices`, `invoice_payments`, `invoice_payment_keys`. Legacy QR tables (`qr_codes`,
-`payments`, `payment_keys`) in an existing database are left as they are — not read, altered or dropped.
+Хранилище: таблицы `invoices`, `invoice_payments`, `invoice_payment_keys`. Старые QR-таблицы (`qr_codes`,
+`payments`, `payment_keys`) в существующей базе остаются как есть — не читаются, не изменяются и не удаляются.
 
-## Tests
+## Тесты
 
 ```bash
 cd nspk
 ../backend/.venv/Scripts/python -m pytest
 ```
 
-## Layout
+## Структура
 
-- `nspk_app/main.py` — FastAPI app and endpoints (package is `nspk_app`, not `app`, so it can be
-  imported next to the bank's `app` package in the end-to-end test)
-- `nspk_app/db.py` — SQLite schema, invoices, atomic payment (`BEGIN IMMEDIATE` + conditional `UPDATE`)
-- `nspk_app/ids.py` — ids (`secrets`) and kopeck conversion
-- `nspk_app/schemas.py` — request/response models and validation
-- `nspk_app/merchants.py` — demo merchants
-- `nspk_app/static/cashier.html` — the cashier page (single self-contained file)
+- `nspk_app/main.py` — приложение FastAPI и эндпоинты (пакет называется `nspk_app`, а не `app`, чтобы его
+  можно было импортировать рядом с пакетом банка `app` в сквозном тесте)
+- `nspk_app/db.py` — схема SQLite, счета, атомарная оплата (`BEGIN IMMEDIATE` + условный `UPDATE`)
+- `nspk_app/ids.py` — id (`secrets`) и перевод в копейки
+- `nspk_app/schemas.py` — модели запросов/ответов и валидация
+- `nspk_app/merchants.py` — демо-магазины
+- `nspk_app/static/cashier.html` — страница кассы (один самодостаточный файл)
