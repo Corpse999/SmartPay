@@ -19,10 +19,11 @@ import { api } from "@/lib/api";
 import { maxRate } from "@/lib/cards";
 import { formatRate, formatShare, formatShortDate } from "@/lib/format";
 import { useApi, useNow } from "@/lib/hooks";
+import { withPageTransition } from "@/components/PageTransition";
 
 const monthFmt = new Intl.DateTimeFormat("ru-RU", { month: "long" });
 
-export default function HomePage() {
+function HomePage() {
   const now = useNow();
   const month = now === null ? null : monthFmt.format(now);
 
@@ -42,9 +43,6 @@ export default function HomePage() {
           </span>
           <h1 className="display min-w-0 truncate text-[22px] leading-tight font-bold">SmartPay</h1>
         </div>
-        <span className="shrink-0 rounded-full bg-surface px-3 py-1.5 text-[12px] font-semibold text-muted shadow-soft ring-1 ring-line">
-          Демо-режим
-        </span>
       </header>
 
       {/* Month summary */}
@@ -228,3 +226,5 @@ export default function HomePage() {
     </div>
   );
 }
+
+export default withPageTransition(HomePage);

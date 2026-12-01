@@ -23,11 +23,12 @@ import { getCategory } from "@/lib/categories";
 import { dayKey, formatDayLabel, formatShare } from "@/lib/format";
 import { useApi, useNow } from "@/lib/hooks";
 import type { Stats, Transaction } from "@/lib/types";
+import { withPageTransition } from "@/components/PageTransition";
 
 type Breakdown = "category" | "card";
 type TxFilter = "all" | "missed";
 
-export default function HistoryPage() {
+function HistoryPage() {
   const stats = useApi("stats", (s) => api.stats(s));
   const txs = useApi("tx200", (s) => api.transactions(200, s));
   const now = useNow();
@@ -234,3 +235,5 @@ function Breakdowns({ stats, mode }: { stats: Stats; mode: Breakdown }) {
     </Surface>
   );
 }
+
+export default withPageTransition(HistoryPage);

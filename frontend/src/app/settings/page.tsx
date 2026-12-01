@@ -6,8 +6,9 @@ import { btn, IconTile, InlineConfirm, PageHeader, Section, SegmentedControl, Su
 import { api } from "@/lib/api";
 import { useApi, useThemePref } from "@/lib/hooks";
 import { setThemePref, type ThemePref } from "@/lib/theme";
+import { withPageTransition } from "@/components/PageTransition";
 
-export default function SettingsPage() {
+function SettingsPage() {
   const theme = useThemePref();
   const health = useApi("health", (s) => api.health(s));
   const [confirmReset, setConfirmReset] = useState(false);
@@ -137,3 +138,5 @@ export default function SettingsPage() {
     </div>
   );
 }
+
+export default withPageTransition(SettingsPage);

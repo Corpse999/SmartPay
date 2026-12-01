@@ -158,15 +158,13 @@ body {
   min-height: 100dvh;
 }
 
-:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
-}
-
-/* Programmatic focus targets (headings focused for screen readers) — no ring. */
-[tabindex="-1"]:focus,
-[tabindex="-1"]:focus-visible {
-  outline: none;
+/* In the base layer so an element's own `outline-none` utility (inputs with their own focus style,
+   programmatically focused headings) wins over this default ring. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
 }
 
 .num {

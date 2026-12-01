@@ -22,6 +22,7 @@ import { CATEGORIES, getCategory } from "@/lib/categories";
 import { formatMoney, formatUnits, parseDecimal, sanitizeAmountInput } from "@/lib/format";
 import { useApi, useDebounced } from "@/lib/hooks";
 import type { CardOption, Merchant, PaymentResult, Recommendation } from "@/lib/types";
+import { withPageTransition } from "@/components/PageTransition";
 
 const MAX_AMOUNT = 10_000_000;
 const QUICK_AMOUNTS = [300, 1000, 2500, 5000];
@@ -34,7 +35,7 @@ interface Done {
   overridden: boolean;
 }
 
-export default function ManualPayPage() {
+function ManualPayPage() {
   const merchants = useApi("merchants", (s) => api.merchants(s));
   const cards = useApi("cards", (s) => api.cards(s));
 
@@ -493,3 +494,5 @@ function PaySuccess({ done, onNew }: { done: Done; onNew: () => void }) {
     </div>
   );
 }
+
+export default withPageTransition(ManualPayPage);

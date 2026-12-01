@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Manrope } from "next/font/google";
 import { Suspense } from "react";
 import { BrandMark } from "@/components/BrandMark";
+import { RouteAnimator } from "@/components/RouteAnimator";
 import { TabBar, TabBarFallback } from "@/components/TabBar";
 import { INTRO_INIT_SCRIPT } from "@/lib/intro";
 import { THEME_COLORS, THEME_INIT_SCRIPT } from "@/lib/theme";
@@ -91,6 +92,9 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             <TabBar />
           </Suspense>
         </div>
+        <Suspense fallback={null}>
+          <RouteAnimator />
+        </Suspense>
       </body>
     </html>
   );

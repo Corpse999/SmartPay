@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { CompassIcon } from "@/components/icons";
 import { EmptyState, btn } from "@/components/ui";
+import { withPageTransition } from "@/components/PageTransition";
 
-export default function NotFound() {
+function NotFound() {
   return (
     <div className="pt-10">
       <EmptyState
@@ -18,3 +19,5 @@ export default function NotFound() {
     </div>
   );
 }
+
+export default withPageTransition(NotFound);

@@ -20,8 +20,9 @@ import { maxRate, sortedCategoryRates } from "@/lib/cards";
 import { formatMoney, formatRate, REWARD_TYPE_LABEL } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 import type { Card } from "@/lib/types";
+import { withPageTransition } from "@/components/PageTransition";
 
-export default function CardsPage() {
+function CardsPage() {
   const cards = useApi("cards", (s) => api.cards(s));
 
   return (
@@ -153,3 +154,5 @@ function CardTerms({ card }: { card: Card }) {
     </Link>
   );
 }
+
+export default withPageTransition(CardsPage);

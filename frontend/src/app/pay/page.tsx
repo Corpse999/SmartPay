@@ -5,6 +5,7 @@ import { BleConfirm } from "@/components/ble/BleConfirm";
 import { BleSearch } from "@/components/ble/BleSearch";
 import { BleSuccess } from "@/components/ble/BleSuccess";
 import type { NearbyInvoice, PaymentResult } from "@/lib/types";
+import { withPageTransition } from "@/components/PageTransition";
 
 /**
  * Bluetooth payment (docs/BLE_PAY.md): search for a terminal nearby → (pick a bill) → payment sheet
@@ -15,7 +16,7 @@ type Phase =
   | { name: "confirm"; invoice: NearbyInvoice; seq: number }
   | { name: "success"; invoice: NearbyInvoice; result: PaymentResult; overridden: boolean };
 
-export default function PayPage() {
+function PayPage() {
   const [phase, setPhase] = useState<Phase>({ name: "search" });
   // Bills the user backed out of: still listed, but never opened automatically again.
   const [dismissed, setDismissed] = useState<readonly string[]>([]);
@@ -89,3 +90,5 @@ export default function PayPage() {
       );
   }
 }
+
+export default withPageTransition(PayPage);

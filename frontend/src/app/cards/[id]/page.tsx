@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { PageHeader, Skeleton } from "@/components/ui";
 import { EditCard } from "./EditCard";
+import { withPageTransition } from "@/components/PageTransition";
 
 export const metadata: Metadata = { title: "Карта" };
 
@@ -14,7 +15,7 @@ function EditSkeleton() {
   );
 }
 
-export default function CardPage({ params }: PageProps<"/cards/[id]">) {
+function CardPage({ params }: PageProps<"/cards/[id]">) {
   return (
     <div className="animate-fade-up">
       <PageHeader title="Карта" backHref="/cards" />
@@ -26,3 +27,5 @@ export default function CardPage({ params }: PageProps<"/cards/[id]">) {
     </div>
   );
 }
+
+export default withPageTransition(CardPage);
